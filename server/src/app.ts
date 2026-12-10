@@ -20,6 +20,8 @@ import { registerInviteRoutes } from './routes/invites.js';
 import { registerPhotoRoutes } from './routes/photos.js';
 import { registerPriceRoutes } from './routes/prices.js';
 import { registerProductRoutes } from './routes/products.js';
+import { registerPushRoutes } from './routes/push.js';
+import { readPushCredentials } from './services/push.js';
 import { registerRatingRoutes } from './routes/ratings.js';
 import { registerUserRoutes } from './routes/users.js';
 import { cleanupPasswordResets } from './services/passwordResets.js';
@@ -58,6 +60,7 @@ declare module 'fastify' {
  */
 export async function buildApp(options: BuildAppOptions): Promise<FastifyInstance> {
   const { config, db, secret } = options;
+  const pushCredentials = readPushCredentials(config);
 
   const app = Fastify({
     ...(options.loggerInstance === undefined
@@ -142,6 +145,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   registerRatingRoutes(app);
   registerPhotoRoutes(app);
   registerPriceRoutes(app);
+  registerPushRoutes(app, pushCredentials);
 
   /**
    * Empties the trash of everything older than `app.trash_retention_days`.

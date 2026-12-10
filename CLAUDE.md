@@ -34,10 +34,10 @@ Rückfrage zu ändern** – auch dann nicht, wenn eine Alternative naheliegt.
    Erster Admin über `BOOTSTRAP_ADMIN_*` oder CLI.
 5. **Session-Cookies mit serverseitigem Store**, kein JWT. Lange, rollierende
    Laufzeit (Standard 90 Tage), damit die PWA nicht ständig nach Login fragt.
-6. **Kein ausgehender Netzwerkverkehr im Betrieb.** Keine Anbindung an Open Food
-   Facts oder andere externe Produktdatenbanken. `app.external_lookup` existiert
-   als Schalter, bleibt aber auf `false` und ohne Implementierung, bis der
-   Projektinhaber etwas anderes sagt.
+6. **Ausgehender Netzwerkverkehr nur für ausdrücklich freigeschaltetes Web Push.**
+   Die Auslieferung geht an die unterstützten Push-Dienste. `app.external_lookup`
+   bleibt auf `false` und ohne Implementierung, bis der Projektinhaber etwas
+   anderes sagt.
 7. **Fotos im Dateisystem**, nicht als BLOB in der Datenbank.
 8. **Zwei gleichrangige Deployment-Wege:** Docker und Debian-Paket. Eine Änderung
    am Betriebsverhalten muss in beiden nachgezogen werden.

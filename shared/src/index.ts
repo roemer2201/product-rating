@@ -10,3 +10,4 @@ export * from './schemas/price.js';
 export * from './schemas/product.js';
 export * from './schemas/rating.js';
 export * from './schemas/sort.js';
+export * from './schemas/push.js';

@@ -111,6 +111,30 @@ export const sessions = sqliteTable(
   ],
 );
 
+export const pushSettings = sqliteTable(
+  'push_settings',
+  {
+    id: integer('id').primaryKey(),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull(),
+  },
+  (table) => [check('push_settings_singleton', sql`${table.id} = 1`)],
+);
+
+export const pushSubscriptions = sqliteTable(
+  'push_subscriptions',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id')
+      .notNull()
+      .references(() => sessions.id, { onDelete: 'cascade' }),
+    endpoint: text('endpoint').notNull().unique(),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    vapidPublicKey: text('vapid_public_key').notNull(),
+  },
+  (table) => [index('push_subscriptions_session_idx').on(table.sessionId)],
+);
+
 export const invites = sqliteTable(
   'invites',
   {

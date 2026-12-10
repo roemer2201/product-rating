@@ -44,9 +44,6 @@ const { version, repository } = JSON.parse(
  */
 const sourceUrl = repositorySourceUrl(repository.url);
 
-/** Escapes the path so it can stand at the front of a regular expression. */
-const baseAsPattern = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
 export default defineConfig({
   base,
   define: {
@@ -56,6 +53,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       /*
        * `prompt` rather than `autoUpdate`: an update that swaps the bundle
        * underneath a running app can lose a half filled form, and on an iOS
@@ -110,38 +110,10 @@ export default defineConfig({
         ],
       },
 
-      workbox: {
-        /*
-         * The app shell, and nothing else.
-         *
-         * No `runtimeCaching` on purpose: `/api/v1/…` must never be answered
-         * from a cache. A stale catalogue would be a nuisance, a stale
-         * `GET /auth/me` would show the wrong account, and photos come through
-         * an authenticated route whose responses are `Cache-Control: private`.
-         * TanStack Query already holds the answers for as long as they are
-         * useful.
-         */
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
-        // The barcode decoder is over a megabyte of WebAssembly, is only
-        // touched when the camera starts, and is useless offline anyway
-        // because the EAN still has to be looked up on the server. It stays out
-        // of the install and is fetched when it is first needed.
+        // The large barcode decoder is fetched when the camera needs it.
         globIgnores: ['**/*.wasm'],
-        // Every address of the app is served by the same document, so a
-        // navigation offline lands in the app instead of the browser's error
-        // page. The API is excluded: a request that has to reach the server
-        // must fail as a request, not be answered with HTML.
-        navigateFallback: 'index.html',
-        // Under a sub-path the API sits below it as well, so the pattern has
-        // to carry the prefix - otherwise it matches nothing and a navigation
-        // to an API address would be answered from the cache.
-        navigateFallbackDenylist: [new RegExp(`^${baseAsPattern}api/`)],
-        cleanupOutdatedCaches: true,
-        // Take over the page that installed the worker instead of waiting for
-        // the next start, so the app survives a lost connection from the first
-        // visit on. This only concerns the very first worker: a later one still
-        // has to wait for the prompt, because `skipWaiting` stays off.
-        clientsClaim: true,
       },
 
       // The service worker is not wanted in `npm run dev`: it would cache the

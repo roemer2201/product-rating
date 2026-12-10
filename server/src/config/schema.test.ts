@@ -90,6 +90,7 @@ describe('config schema', () => {
       'uploads',
       'auth',
       'log',
+      'push',
       'app',
     ]);
   });

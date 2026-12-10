@@ -21,6 +21,9 @@ import type {
   ProductListPage,
   ProductKind,
   ProductSortField,
+  PushAvailability,
+  PushDeviceState,
+  PushSubscriptionInput,
   Rating,
   RatingListPage,
   RatingSortField,
@@ -415,6 +418,22 @@ export const api = {
     /** Sets a password against a link and signs the account in. */
     redeemReset: (input: RedeemResetInput) =>
       request<{ user: User }>('/auth/reset', { method: 'POST', json: input }),
+  },
+
+  push: {
+    status: () => request<PushDeviceState>('/push'),
+    adminStatus: () => request<PushAvailability>('/admin/push'),
+    setEnabled: (enabled: boolean) =>
+      request<PushAvailability>('/admin/push', { method: 'PATCH', json: { enabled } }),
+    subscribe: (input: PushSubscriptionInput) =>
+      request<{ id: string; endpoint: string }>('/push/subscriptions', {
+        method: 'PUT',
+        json: input,
+      }),
+    unsubscribe: (id: string) =>
+      request<void>(`/${path('push', 'subscriptions', id)}`, { method: 'DELETE' }),
+    test: (id: string) =>
+      request<void>(`/${path('push', 'subscriptions', id, 'test')}`, { method: 'POST' }),
   },
 
   products: {

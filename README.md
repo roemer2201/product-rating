@@ -42,6 +42,7 @@ sich unter iOS zum Home-Bildschirm hinzufügen.
   Einstellungen, gültig auf jedem Gerät des Kontos
 - Export nach JSON und CSV, Import zum Umzug (Kommandozeile)
 - Installierbar als PWA auf dem iOS-Home-Bildschirm
+- Optionales Web Push mit Freigabe durch den App-Admin und Anmeldung pro Gerät
 
 **Später** (siehe [TODO.md](TODO.md), Abschnitt Backlog)
 
@@ -111,11 +112,12 @@ mindestens 44 Pixel hoch, Ränder über `env(safe-area-inset-*)`.
 | `/products/:id` | Produkt: Foto, Durchschnitt, eigene Bewertung, Bearbeiten, Löschen |
 | `/ratings` | Eigene Bewertungen |
 | `/settings` | Konto, Verwaltung (nur Admin), Anzeigename, Darstellung, Passwort, eigene Sitzungen, Abmelden |
-| `/admin` | Verwaltung (nur Administratoren): Übersicht über die vier Bereiche darunter |
+| `/admin` | Verwaltung (nur Administratoren): Übersicht über die Bereiche darunter |
 | `/admin/categories` | Kategorienliste: anlegen, umbenennen, „häufig genutzt“, löschen |
 | `/admin/invites` | Einladungscodes erzeugen, weitergeben, zurückziehen |
 | `/admin/users` | Konten: Rolle, Sperre, Passwort und Passwort-Links |
 | `/admin/trash` | Papierkorb: zurückholen oder endgültig entfernen |
+| `/admin/push` | Web Push für die Instanz freigeben oder sperren |
 | `/login`, `/register` | Anmeldung und Registrierung mit Einladungscode |
 
 Wer aus einem Produkt zum Katalog zurückwischt, erhält Suchtext, Filter und
@@ -329,8 +331,8 @@ einzutragen (TODO.md).
 
 ### 2.2 PWA: Installation, Offline-Verhalten und Aktualisierung
 
-Manifest und Service Worker erzeugt `vite-plugin-pwa` (Workbox) aus der
-Konfiguration in `web/vite.config.ts`. Die App meldet sich als
+`vite-plugin-pwa` erzeugt das Manifest und ergänzt den Service Worker
+`web/src/sw.ts` mit der Workbox-Precache-Liste. Die App meldet sich als
 `display: standalone`, deutschsprachig, im Hochformat.
 
 **Icons.** Das Zeichen ist ein Barcode über einer Reihe von fünf Sternen auf
@@ -374,7 +376,7 @@ CSS, Icons, Manifest, zusammen knapp 500 kB. Bewusst **nicht** dabei:
   (2.3), nachschlagen lässt er sich aber erst wieder mit Verbindung.
 
 Jede Adresse der App wird offline aus der zwischengespeicherten `index.html`
-beantwortet (`navigateFallback`), `/api/` ausdrücklich nicht – eine Anfrage, die
+beantwortet (Workbox `NavigationRoute`), `/api/` ausdrücklich nicht – eine Anfrage, die
 den Server erreichen muss, soll als Anfrage scheitern und nicht HTML bekommen.
 Damit startet die App ohne Netz, statt die Fehlerseite des Browsers zu zeigen;
 sie erklärt dann selbst, was fehlt: ein Streifen über der Navigation, solange
@@ -611,8 +613,9 @@ schneller, hält DB-Backups klein und erlaubt HTTP-Caching und Range-Requests.
   terminiert – die Anwendung dahinter spricht einfaches HTTP und kann nicht
   wissen, ob wirklich ein Zertifikat davorsteht. Die Proxy-Beispiele unter
   `packaging/examples/` setzen ihn deshalb, und sonst keinen.
-- **Kein ausgehender Netzwerkverkehr.** Es gibt bewusst keine Anbindung an eine
-  externe Produktdatenbank; alle Produktdaten werden lokal erfasst.
+- **Ausgehende Verbindungen nur für freigeschaltetes Web Push.** Der Server
+  stellt Mitteilungen per HTTPS über bekannte Push-Dienste zu. Produktdaten
+  werden lokal erfasst.
 
 ### 4.1 Routen zum Produktkatalog
 
@@ -1087,9 +1090,7 @@ product-rating user reset-link anna
 # https://heim.example.org/reset?token=…
 ```
 
-In der Weboberfläche erzeugt ihn die Verwaltung je Konto. **Die Anwendung
-verschickt keine E-Mails** – sie baut überhaupt keine ausgehenden Verbindungen
-auf (CLAUDE.md, Entscheidung 6) –, „verschicken“ heißt also: Der Administrator
+In der Weboberfläche erzeugt ihn die Verwaltung je Konto. Der Administrator
 kopiert den Link und gibt ihn weiter, so wie eine Einladung.
 
 | | Einladung | Passwort-Link |
@@ -1222,6 +1223,13 @@ Konfigurationsdatei aufgelöst, ohne Datei gegen das Arbeitsverzeichnis.
 | `external_lookup` | Wahrheitswert | `false` | Reserviert; `true` wird abgelehnt, solange es keine Implementierung gibt |
 | `trash_retention_days` | Zahl 0–3650 | `30` | Tage im Papierkorb bis zum endgültigen Entfernen; `0` = nie automatisch |
 | `currency` | ISO-4217-Code | `EUR` | Währung neuer Preiseinträge; wird in den Eintrag kopiert |
+
+**`[push]`**
+
+| Schlüssel | Typ | Standard | Bedeutung |
+|---|---|---|---|
+| `enabled` | Wahrheitswert | `false` | Erlaubt Web Push serverseitig. Zusätzlich muss ein App-Admin die Instanz freigeben. |
+| `secret_file` | Pfad | `/etc/product-rating/push-vapid.key` | Privater VAPID-Schlüssel mit Rechten `0600`. Im Container ist der Pfad `/data/push-vapid.key`. |
 
 ### 6.2 Startprüfungen
 
@@ -1615,6 +1623,66 @@ gilt für `/` und beide überschrieben sich gegenseitig.
   `server.base_url`, Adresse aus `server.host`/`server.port`, Größenlimit aus
   `uploads.max_file_size_mb`. Die Zertifikatspfade nimmt `--cert` und `--key`
   entgegen (7.3).
+
+### Web Push einrichten
+
+Web Push braucht die HTTPS-Adresse der App in `server.base_url` und ausgehendes
+HTTPS vom Server zum Push-Dienst. Erlaubte Ziele sind `*.push.apple.com` für
+iPhone und iPad, `fcm.googleapis.com` für Chrome und
+`updates.push.services.mozilla.com` für Firefox.
+
+1. Den VAPID-Schlüssel einmal erzeugen. Die Datei enthält ausschließlich den
+   privaten P-256-Schlüssel als Base64url-Text. Der App-Prozess muss sie lesen
+   können. Die Befehle legen sie mit Modus `0600` an und schützen eine
+   vorhandene Datei vor Überschreiben.
+
+   **Debian-Paket**
+
+   ```bash
+   sudo -u product-rating sh <<'SH'
+   umask 077
+   set -C
+   node -p "require('node:crypto').generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey.export({ format: 'jwk' }).d" > /var/lib/product-rating/push-vapid.key
+   SH
+   ```
+
+   In `/etc/product-rating/config.toml` unter `[push]` die Werte
+   `enabled = true` und `secret_file = "/var/lib/product-rating/push-vapid.key"`
+   setzen. Anschließend den Dienst mit `systemctl restart product-rating`
+   neu starten.
+
+   **Docker Compose**
+
+   ```bash
+   docker compose exec -T app sh <<'SH'
+   umask 077
+   set -C
+   node -p "require('node:crypto').generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey.export({ format: 'jwk' }).d" > /data/push-vapid.key
+   SH
+   ```
+
+   `PR_PUSH__ENABLED: "true"` in der Umgebung des Compose-Dienstes setzen
+   und ihn mit `docker compose up -d app` neu erstellen. Die Datei bleibt
+   im Datenvolume.
+
+2. In product-rating als Admin **Verwaltung → Benachrichtigungen → Web Push
+   freigeben** wählen.
+3. Auf dem iPhone oder iPad die Web-App ab iOS/iPadOS 16.4 vom Home-Bildschirm
+   öffnen. Unter **Einstellungen → Benachrichtigungen** Mitteilungen aktivieren,
+   die iOS-Abfrage bestätigen und eine Testmitteilung senden.
+
+Der Push-Dienst erhält den Abo-Endpunkt, den öffentlichen VAPID-Schlüssel und
+ein signiertes Token mit der Herkunft aus `server.base_url`. Er sieht außerdem
+Zeitpunkt, Größe, Gültigkeitsdauer und Dringlichkeit. Der Nachrichteninhalt ist
+nach [RFC 8291](https://www.rfc-editor.org/rfc/rfc8291.html) bis zum Gerät
+verschlüsselt. Bei der Testmitteilung verschickt der Server ein Testsignal und
+der Service Worker setzt den sichtbaren Text lokal ein.
+
+Die Freigabe der Instanz kann der Admin jederzeit sperren. Nutzer können
+ihr Abo für die jeweilige Installation abmelden. Abmeldung vom Konto oder
+Widerruf der Sitzung entfernt zugehörige Abos auf dem Server. Der private
+Schlüssel gehört in die geschützte Sicherung der Instanz. Nach einem
+Schlüsselwechsel müssen Nutzer das alte Abo deaktivieren und erneut aktivieren.
 
 ### 8.1 Kommandozeile
 

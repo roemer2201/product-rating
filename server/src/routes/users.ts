@@ -74,8 +74,8 @@ export function registerUserRoutes(app: FastifyInstance): void {
   /**
    * Issues a password link for an account and answers with it once.
    *
-   * The application sends no mail — it makes no outbound requests at all — so
-   * "sending a link" means the administrator copies it and passes it on the way
+   * The application sends no mail, so "sending a link" means the
+   * administrator copies it and passes it on the way
    * they pass an invite. Only the hash of the token is stored, so a link that
    * is lost cannot be looked up again, only replaced.
    */

@@ -30,6 +30,7 @@ const ENTRIES = [
   },
   { to: '/admin/users', title: strings.admin.usersTitle, summary: strings.admin.usersSummary },
   { to: '/admin/trash', title: strings.admin.trashTitle, summary: strings.admin.trashSummary },
+  { to: '/admin/push', title: strings.push.title, summary: strings.push.adminSummary },
 ] as const;
 
 export function AdminPage() {

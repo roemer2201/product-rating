@@ -41,3 +41,8 @@ secret_file = "/data/secret.env"
 level = "info"
 format = "json"
 destination = "stdout"
+
+[push]
+# Optional. Configure the key before permitting outbound web push delivery.
+enabled = false
+secret_file = "/data/push-vapid.key"

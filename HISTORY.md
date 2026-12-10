@@ -5,6 +5,17 @@ Eintrag nennt Datum, Umfang der Arbeit und die dabei getroffenen Entscheidungen.
 
 ---
 
+## 2026-12-10 – Web Push mit Freigabe für die Instanz (0.19.0)
+
+- Der Server erlaubt Web Push optional über TOML. Ein App-Admin gibt
+  Mitteilungen für die Instanz frei. Jeder Nutzer schaltet sie pro
+  Installation in den persönlichen Einstellungen ein.
+- Sitzung und Abo sind in SQLite verknüpft. Eine Testmitteilung prüft die
+  Zustellung an das eigene Gerät. Der Workbox-Service-Worker zeigt sie
+  an und öffnet beim Antippen die Web-App.
+- Die Betriebsanleitung beschreibt Schlüsseldatei und ausgehendes HTTPS
+  für Docker und Debian.
+
 ## 2026-11-24 – Ungespeicherte Eingaben auf der Produktseite erhalten (0.18.0)
 
 - Anlass: Wer beim Bearbeiten eines Artikels versehentlich auf „Katalog“

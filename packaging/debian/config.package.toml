@@ -55,3 +55,8 @@ level = "info"
 format = "json"
 destination = "stdout"
 file = "/var/log/product-rating/app.log"
+
+[push]
+# Optional. Configure the key before permitting outbound web push delivery.
+enabled = false
+secret_file = "/etc/product-rating/push-vapid.key"

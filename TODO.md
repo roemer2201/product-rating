@@ -541,3 +541,8 @@ so freigegeben.
 - [ ] Barrierefreiheitsdurchgang (Fokusreihenfolge, Kontraste, Screenreader)
 - [ ] Mehrere Fotos gleichzeitig auswählen und hochladen (die Ansicht nimmt bewusst eines nach dem anderen)
 - [ ] PostgreSQL als alternatives Backend, falls jemals nötig
+
+## Web Push
+
+- [x] Server-Konfiguration, Freigabe durch App-Admin und Abo pro Installation.
+- [x] Testmitteilung an das Gerät mit Workbox-Service-Worker.
