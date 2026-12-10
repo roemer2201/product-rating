@@ -57,6 +57,7 @@ it('requests a subscription only from the activation button and registers it wit
   });
   await waitFor(() => {
     const put = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT');
+    expect(new Headers(put?.[1]?.headers).get('x-capture-owner')).toBe('anna');
     expect(JSON.parse(String(put?.[1]?.body))).toEqual({
       endpoint,
       keys: { p256dh: 'A'.repeat(87), auth: 'A'.repeat(22) },

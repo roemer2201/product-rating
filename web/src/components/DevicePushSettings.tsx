@@ -67,11 +67,14 @@ export function DevicePushSettings({ userId }: { userId: string }) {
       const p256dh = current.getKey('p256dh');
       const auth = current.getKey('auth');
       if (p256dh === null || auth === null) throw new Error('incomplete push subscription');
-      await api.push.subscribe({
-        endpoint: current.endpoint,
-        keys: { p256dh: encodeKey(p256dh), auth: encodeKey(auth) },
-        vapidPublicKey: publicKey,
-      });
+      await api.push.subscribe(
+        {
+          endpoint: current.endpoint,
+          keys: { p256dh: encodeKey(p256dh), auth: encodeKey(auth) },
+          vapidPublicKey: publicKey,
+        },
+        userId,
+      );
     },
     onSettled: async () => {
       await status.refetch();

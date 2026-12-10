@@ -425,10 +425,11 @@ export const api = {
     adminStatus: () => request<PushAvailability>('/admin/push'),
     setEnabled: (enabled: boolean) =>
       request<PushAvailability>('/admin/push', { method: 'PATCH', json: { enabled } }),
-    subscribe: (input: PushSubscriptionInput) =>
+    subscribe: (input: PushSubscriptionInput, userId: string) =>
       request<{ id: string; endpoint: string }>('/push/subscriptions', {
         method: 'PUT',
         json: input,
+        expectedUserId: userId,
       }),
     unsubscribe: (id: string) =>
       request<void>(`/${path('push', 'subscriptions', id)}`, { method: 'DELETE' }),
