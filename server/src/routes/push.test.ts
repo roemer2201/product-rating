@@ -114,10 +114,20 @@ describe('Web Push', () => {
     expect(registered).toMatchObject({ id: expect.any(String), endpoint });
     expect((await app.inject(request)).json()).toEqual(registered);
     expect((await state()).json().subscriptions).toHaveLength(1);
-    expect((await app.inject({ ...request, headers: headers(admin) })).statusCode).toBe(409);
+    const conflict = await app.inject({ ...request, headers: headers(admin) });
+    expect(conflict.statusCode).toBe(409);
+    expect(conflict.json().error.code).toBe('push_subscription_in_use');
     expect(
       (await app.inject({ url: `${api}/push`, headers: headers(admin) })).json().subscriptions,
     ).toEqual([]);
+    const remove = {
+      url: `${api}/push/subscriptions/${registered.id}`,
+      method: 'DELETE' as const,
+    };
+    expect((await app.inject({ ...remove, headers: headers(admin) })).statusCode).toBe(404);
+    const staleHeaders = { ...headers(user), 'x-capture-owner': 'another-account' };
+    expect((await app.inject({ ...remove, headers: staleHeaders })).statusCode).toBe(401);
+    expect((await state()).json().subscriptions).toHaveLength(1);
     const testUrl = `${api}/push/subscriptions/${registered.id}/test`;
     expect(
       (await app.inject({ url: testUrl, method: 'POST', headers: headers(admin) })).statusCode,
@@ -204,6 +214,38 @@ describe('Web Push', () => {
     expect(result.statusCode).toBe(410);
     expect(result.json().error.code).toBe('push_subscription_expired');
     expect(app.db.select().from(pushSubscriptions).all()).toEqual([]);
+  });
+
+  it('does not tell the client to unsubscribe when a late expiry refers to replaced keys', async () => {
+    const app = await setup(true);
+    await app.inject({
+      url: `${api}/admin/push`,
+      method: 'PATCH',
+      headers: headers(admin),
+      payload: { enabled: true },
+    });
+    const { publicKey } = (await app.inject({ url: `${api}/push`, headers: headers(user) })).json();
+    const register = (payload: ReturnType<typeof subscription>) =>
+      app.inject({
+        url: `${api}/push/subscriptions`,
+        method: 'PUT',
+        headers: headers(user),
+        payload,
+      });
+    const { id } = (await register(subscription(publicKey))).json();
+    const renewed = subscription(publicKey);
+    vi.stubGlobal('fetch', async () => {
+      await register(renewed);
+      return new Response(null, { status: 410 });
+    });
+    const result = await app.inject({
+      url: `${api}/push/subscriptions/${id}/test`,
+      method: 'POST',
+      headers: headers(user),
+    });
+    expect(result.statusCode).toBe(409);
+    expect(result.json().error.code).toBe('push_subscription_changed');
+    expect(app.db.select().from(pushSubscriptions).all()).toMatchObject([renewed.keys]);
   });
 
   it('loads the key only when configured and rejects an exposed secret or HTTP base URL', () => {

@@ -421,7 +421,7 @@ export const api = {
   },
 
   push: {
-    status: () => request<PushDeviceState>('/push'),
+    status: (userId: string) => request<PushDeviceState>('/push', { expectedUserId: userId }),
     adminStatus: () => request<PushAvailability>('/admin/push'),
     setEnabled: (enabled: boolean) =>
       request<PushAvailability>('/admin/push', { method: 'PATCH', json: { enabled } }),
@@ -431,10 +431,16 @@ export const api = {
         json: input,
         expectedUserId: userId,
       }),
-    unsubscribe: (id: string) =>
-      request<void>(`/${path('push', 'subscriptions', id)}`, { method: 'DELETE' }),
-    test: (id: string) =>
-      request<void>(`/${path('push', 'subscriptions', id, 'test')}`, { method: 'POST' }),
+    unsubscribe: (id: string, userId: string) =>
+      request<void>(`/${path('push', 'subscriptions', id)}`, {
+        method: 'DELETE',
+        expectedUserId: userId,
+      }),
+    test: (id: string, userId: string) =>
+      request<void>(`/${path('push', 'subscriptions', id, 'test')}`, {
+        method: 'POST',
+        expectedUserId: userId,
+      }),
   },
 
   products: {

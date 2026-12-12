@@ -15,10 +15,8 @@ import { findUserById } from './users.js';
  * way back in is a link an administrator hands over — the same shape as an
  * invite, but for an account that already exists.
  *
- * The application sends no mail. It makes no outbound requests at all
- * (CLAUDE.md, decision 6), so "sending a link" means an administrator copies it
- * and passes it on the way they would pass an invite: a message, a note, a
- * conversation in the kitchen.
+ * The application sends no mail. An administrator copies the link and
+ * passes it on the way they would pass an invite.
  *
  * Unlike an invite, the token is stored as a SHA-256 hash. An invite code only
  * allows creating a new account; a reset link takes over an existing one, so a

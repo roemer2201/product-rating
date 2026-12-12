@@ -37,7 +37,9 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+    // A second installation under the same origin may have its own worker.
+    // Only focus windows controlled by this installation.
+    self.clients.matchAll({ type: 'window' }).then((clients) => {
       const client = clients.find((candidate) => candidate.url.startsWith(scope.href));
       return client === undefined ? self.clients.openWindow(scope.href) : client.focus();
     }),

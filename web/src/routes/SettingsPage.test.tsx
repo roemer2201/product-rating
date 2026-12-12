@@ -47,6 +47,14 @@ const SESSIONS = {
   },
 };
 
+const DEVICE_ROUTES = [
+  SESSIONS,
+  {
+    path: '/push',
+    body: { configured: false, enabled: false, publicKey: null, subscriptions: [] },
+  },
+];
+
 function renderSettings(client = createTestQueryClient()) {
   return renderWithProviders(
     <Routes>
@@ -62,7 +70,7 @@ describe('SettingsPage', () => {
   it('shows the version of the app and nothing more while the server agrees', async () => {
     mockFetch([
       { path: '/auth/me', body: { user: testUser } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
       { path: '/healthz', body: { status: 'ok', version: APP_VERSION } },
     ]);
 
@@ -81,7 +89,7 @@ describe('SettingsPage', () => {
   it('points out a newer server, because the app here still has to update', async () => {
     mockFetch([
       { path: '/auth/me', body: { user: testUser } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
       // A degraded server still says which version it is.
       { path: '/healthz', status: 503, body: { status: 'degraded', version: '999.0.0' } },
     ]);
@@ -95,7 +103,7 @@ describe('SettingsPage', () => {
   it('names an older server without asking for an update', async () => {
     mockFetch([
       { path: '/auth/me', body: { user: testUser } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
       { path: '/healthz', body: { status: 'ok', version: '0.0.1' } },
     ]);
 
@@ -108,7 +116,7 @@ describe('SettingsPage', () => {
     const user = userEvent.setup();
     const fetchMock = mockFetch([
       { path: '/auth/me', body: { user: testUser } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
       {
         path: '/auth/profile',
         method: 'PATCH',
@@ -137,7 +145,7 @@ describe('SettingsPage', () => {
     const named = { ...testUser, displayName: 'Anna aus dem Bad' };
     const fetchMock = mockFetch([
       { path: '/auth/me', body: { user: named } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
       { path: '/auth/profile', method: 'PATCH', body: { user: testUser } },
     ]);
 
@@ -158,7 +166,7 @@ describe('SettingsPage', () => {
     const chosen = { ...testUser.appearance, palette: 'forest' } as const;
     const fetchMock = mockFetch([
       { path: '/auth/me', body: { user: testUser } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
       {
         path: '/auth/profile',
         method: 'PATCH',
@@ -202,7 +210,7 @@ describe('SettingsPage', () => {
     const user = userEvent.setup();
     const fetchMock = mockFetch([
       { path: '/auth/me', body: { user: testUser } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
       {
         path: '/auth/profile',
         method: 'PATCH',
@@ -240,7 +248,7 @@ describe('SettingsPage', () => {
     const user = userEvent.setup();
     mockFetch([
       { path: '/auth/me', body: { user: testUser } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
       { path: '/auth/profile', method: 'PATCH', networkError: true },
     ]);
 
@@ -259,7 +267,7 @@ describe('SettingsPage', () => {
 
   it('keeps rapid independent appearance choices while saving them in order', async () => {
     const user = userEvent.setup();
-    const fetchMock = mockFetch([{ path: '/auth/me', body: { user: testUser } }, SESSIONS]);
+    const fetchMock = mockFetch([{ path: '/auth/me', body: { user: testUser } }, ...DEVICE_ROUTES]);
     const originalFetch = globalThis.fetch;
     const replies: Array<(appearance: Appearance) => void> = [];
     const requests: Array<{ appearance: Partial<Appearance> }> = [];
@@ -337,7 +345,7 @@ describe('SettingsPage', () => {
 
     mockFetch([
       { path: '/auth/me', body: { user: testUser } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
       { path: `/products/by-ean/${TEST_EAN}`, body: { product: makeProductDetail() } },
       { path: '/products/prod-1', body: { product: makeProductDetail() } },
       {
@@ -371,7 +379,7 @@ describe('SettingsPage', () => {
 
     mockFetch([
       { path: '/auth/me', body: { user: testUser } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
       { path: `/products/by-ean/${TEST_EAN}`, body: { product: makeProductDetail() } },
       {
         path: '/products/prod-1',
@@ -402,7 +410,7 @@ describe('SettingsPage', () => {
   });
 
   it('names the devices instead of printing the user agent', async () => {
-    mockFetch([{ path: '/auth/me', body: { user: testUser } }, SESSIONS]);
+    mockFetch([{ path: '/auth/me', body: { user: testUser } }, ...DEVICE_ROUTES]);
 
     renderSettings();
 
@@ -413,7 +421,7 @@ describe('SettingsPage', () => {
   });
 
   it('marks the current session and offers no way to end it here', async () => {
-    mockFetch([{ path: '/auth/me', body: { user: testUser } }, SESSIONS]);
+    mockFetch([{ path: '/auth/me', body: { user: testUser } }, ...DEVICE_ROUTES]);
 
     renderSettings();
 
@@ -436,7 +444,7 @@ describe('SettingsPage', () => {
     const fetchMock = mockFetch([
       { path: '/auth/me', body: { user: testUser } },
       { path: '/auth/sessions/sess-2', method: 'DELETE', body: { ok: true } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
     ]);
 
     renderSettings();
@@ -464,7 +472,7 @@ describe('SettingsPage', () => {
     mockFetch([
       { path: '/auth/me', body: { user: testUser } },
       { path: '/auth/password', method: 'POST', body: { ok: true, revokedSessions: 2 } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
     ]);
 
     renderSettings();
@@ -487,7 +495,7 @@ describe('SettingsPage', () => {
         status: 401,
         body: { error: { code: 'unauthorized' } },
       },
-      SESSIONS,
+      ...DEVICE_ROUTES,
     ]);
 
     renderSettings();
@@ -511,7 +519,7 @@ describe('SettingsPage', () => {
       { path: '/auth/me', body: { user: testUser } },
       { path: '/auth/logout', method: 'POST', ...response },
       { path: '/healthz', body: { version: APP_VERSION } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
     ]);
     const client = createQueryClient();
     client.setQueryData(queryKeys.ratings.all, ['private rating']);
@@ -537,7 +545,7 @@ describe('SettingsPage', () => {
       { path: '/auth/me', body: { user: testUser } },
       { path: '/auth/logout', method: 'POST', networkError: true },
       { path: '/healthz', body: { version: APP_VERSION } },
-      SESSIONS,
+      ...DEVICE_ROUTES,
     ]);
 
     const client = createQueryClient();
@@ -565,20 +573,26 @@ describe('SettingsPage', () => {
   });
 
   it('shows the way to the administration only to administrators', async () => {
-    mockFetch([{ path: '/auth/me', body: { user: testUser } }, SESSIONS]);
+    mockFetch([{ path: '/auth/me', body: { user: testUser } }, ...DEVICE_ROUTES]);
     const view = renderSettings();
     await screen.findByText('iPhone · Safari');
     expect(screen.queryByRole('link', { name: strings.settings.toAdmin })).not.toBeInTheDocument();
     view.unmount();
 
-    mockFetch([{ path: '/auth/me', body: { user: { ...testUser, role: 'admin' } } }, SESSIONS]);
+    mockFetch([
+      { path: '/auth/me', body: { user: { ...testUser, role: 'admin' } } },
+      ...DEVICE_ROUTES,
+    ]);
     renderSettings();
 
     expect(await screen.findByRole('link', { name: strings.settings.toAdmin })).toBeInTheDocument();
   });
 
   it('places the administration between the account and the display name', async () => {
-    mockFetch([{ path: '/auth/me', body: { user: { ...testUser, role: 'admin' } } }, SESSIONS]);
+    mockFetch([
+      { path: '/auth/me', body: { user: { ...testUser, role: 'admin' } } },
+      ...DEVICE_ROUTES,
+    ]);
     renderSettings();
 
     await screen.findByRole('link', { name: strings.settings.toAdmin });

@@ -6,7 +6,7 @@ import type { PushSubscriptionInput } from '@product-rating/shared';
 import { ConfigError, type AppConfig } from '../config/index.js';
 import type { AppDatabase } from '../db/index.js';
 import { pushSettings, pushSubscriptions } from '../db/schema.js';
-import { ConflictError, ServiceError, ValidationError } from './errors.js';
+import { NotFoundError, ServiceError, ValidationError } from './errors.js';
 
 export interface PushCredentials extends VapidKeys {
   subject: string;
@@ -129,7 +129,13 @@ export function saveSubscription(db: AppDatabase, sessionId: string, input: Push
     .returning({ id: pushSubscriptions.id, endpoint: pushSubscriptions.endpoint })
     .get();
 
-  if (stored === undefined) throw new ConflictError('push endpoint belongs to another session');
+  if (stored === undefined) {
+    throw new ServiceError(
+      409,
+      'push_subscription_in_use',
+      'push endpoint belongs to another session',
+    );
+  }
   return stored;
 }
 
@@ -142,9 +148,12 @@ export function getSubscription(db: AppDatabase, sessionId: string, id: string) 
 }
 
 export function removeSubscription(db: AppDatabase, sessionId: string, id: string): void {
-  db.delete(pushSubscriptions)
+  const result = db
+    .delete(pushSubscriptions)
     .where(and(eq(pushSubscriptions.id, id), eq(pushSubscriptions.sessionId, sessionId)))
     .run();
+  // Only confirm removal to the browser that owns this registration.
+  if (result.changes === 0) throw new NotFoundError('push subscription not found');
 }
 
 function pushAuthorization(credentials: PushCredentials, audience: string): string {
@@ -201,7 +210,8 @@ export async function sendTestPush(
 
   if (statusCode === 404 || statusCode === 410) {
     // A late response must not delete a newer registration for this endpoint.
-    db.delete(pushSubscriptions)
+    const result = db
+      .delete(pushSubscriptions)
       .where(
         and(
           eq(pushSubscriptions.id, subscription.id),
@@ -211,6 +221,11 @@ export async function sendTestPush(
         ),
       )
       .run();
+    if (result.changes === 0) {
+      // The client uses 410 to unsubscribe locally. Its current subscription
+      // may already belong to a newer registration or a different session.
+      throw new ServiceError(409, 'push_subscription_changed', 'push subscription changed');
+    }
     throw new ServiceError(410, 'push_subscription_expired', 'push subscription expired');
   }
 

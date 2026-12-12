@@ -5,6 +5,19 @@ Eintrag nennt Datum, Umfang der Arbeit und die dabei getroffenen Entscheidungen.
 
 ---
 
+## 2026-12-12 – Web Push bei Kontowechsel und verspäteten Antworten (PR #63)
+
+- Statusabfrage, Test und Abmeldung prüfen wie die Aktivierung das angezeigte
+  Konto. Die App entfernt ein gespeichertes Abo erst nach Bestätigung durch
+  die zugehörige Sitzung. Ein rein lokales Abo ist gesondert gekennzeichnet.
+- Meldet der Push-Dienst ein inzwischen erneuertes Abo als abgelaufen, lädt
+  die App den aktuellen Stand. Das neue Abo bleibt auf dem Gerät erhalten.
+- Die Einstellungen prüfen den Geltungsbereich des Service Workers. Bei
+  Verzögerungen bieten sie einen neuen Versuch an. Ein Tipp auf die
+  Mitteilung öffnet nur ein Fenster der eigenen Installation.
+- Regressionstests decken Kontowechsel, verspätete Antworten und eine
+  verzögerte oder fremde Service-Worker-Registrierung ab.
+
 ## 2026-12-10 – Web Push mit Freigabe für die Instanz (0.19.0)
 
 - Der Server erlaubt Web Push optional über TOML. Ein App-Admin gibt

@@ -111,7 +111,7 @@ mindestens 44 Pixel hoch, Ränder über `env(safe-area-inset-*)`.
 | `/products/new?kind=product` | Anlegeformular für ein Produkt ohne Barcode |
 | `/products/:id` | Produkt: Foto, Durchschnitt, eigene Bewertung, Bearbeiten, Löschen |
 | `/ratings` | Eigene Bewertungen |
-| `/settings` | Konto, Verwaltung (nur Admin), Anzeigename, Darstellung, Passwort, eigene Sitzungen, Abmelden |
+| `/settings` | Konto, Verwaltung (nur Admin), Anzeigename, Darstellung, Benachrichtigungen, Passwort, eigene Sitzungen, Abmelden |
 | `/admin` | Verwaltung (nur Administratoren): Übersicht über die Bereiche darunter |
 | `/admin/categories` | Kategorienliste: anlegen, umbenennen, „häufig genutzt“, löschen |
 | `/admin/invites` | Einladungscodes erzeugen, weitergeben, zurückziehen |
@@ -257,8 +257,7 @@ mehr.
 **Scanner.** `web/src/lib/scanner.ts` kapselt Kamera und Decoder. Gelesen werden
 nur EAN-13, EAN-8 und UPC-A; UPC-E bleibt bewusst außen vor, weil es als acht
 Ziffern ankommt, die *keine* gültige EAN-8 sind. Das WebAssembly-Modul liegt im
-eigenen Bundle und wird niemals von einem CDN geladen – die App macht im Betrieb
-keine ausgehenden Anfragen. Geladen wird es erst beim Start der Kamera
+eigenen Bundle. Der Scanner lädt es erst beim Start der Kamera vom eigenen Server
 (dynamischer Import, eigener Chunk), damit die übrigen Ansichten das gute
 Megabyte nicht mitbezahlen. Jeder gelesene Code läuft anschließend noch durch
 `normaliseEan()`: der Katalog speichert ausschließlich, was die eigene
@@ -1680,7 +1679,10 @@ der Service Worker setzt den sichtbaren Text lokal ein.
 
 Die Freigabe der Instanz kann der Admin jederzeit sperren. Nutzer können
 ihr Abo für die jeweilige Installation abmelden. Abmeldung vom Konto oder
-Widerruf der Sitzung entfernt zugehörige Abos auf dem Server. Der private
+Widerruf der Sitzung entfernt zugehörige Abos auf dem Server. Das lokale Abo
+kann im Browser verbleiben. Nach einer erneuten Anmeldung muss der Nutzer
+Mitteilungen wieder aktivieren. Wenn das Abo noch mit einer anderen Sitzung
+verknüpft ist, zunächst **Lokales Abo entfernen** wählen. Der private
 Schlüssel gehört in die geschützte Sicherung der Instanz. Nach einem
 Schlüsselwechsel müssen Nutzer das alte Abo deaktivieren und erneut aktivieren.
 

@@ -676,12 +676,18 @@ export const strings = {
     disabledOnDevice: 'Mitteilungen sind auf diesem Gerät deaktiviert.',
     unsupported:
       'Hier sind Push-Mitteilungen nicht verfügbar. Öffne product-rating auf dem iPhone oder iPad als Web-App über den Home-Bildschirm.',
+    workerUnavailable:
+      'Die Web-App ist noch nicht für Mitteilungen bereit. Versuche es erneut oder lade die Seite neu.',
+    subscriptionChanged: 'Das Push-Abo hat sich inzwischen geändert. Prüfe den aktuellen Status.',
     loadingWorker: 'Die Web-App wird für Benachrichtigungen vorbereitet.',
     permissionDenied: 'Erlaube Mitteilungen für product-rating in den Systemeinstellungen.',
     replaceSubscription:
       'Die Push-Schlüssel haben sich geändert. Deaktiviere das Abo und aktiviere es erneut.',
     activate: 'Mitteilungen aktivieren',
     deactivate: 'Mitteilungen deaktivieren',
+    removeLocal: 'Lokales Abo entfernen',
+    subscriptionInUse:
+      'Das Abo gehört zu einer anderen Sitzung. Entferne das lokale Abo und aktiviere Mitteilungen erneut.',
     sendTest: 'Testmitteilung senden',
     testAccepted: 'Der Push-Dienst hat die Testmitteilung angenommen.',
     expired: 'Das Push-Abo ist abgelaufen. Aktiviere Mitteilungen erneut.',
@@ -795,6 +801,8 @@ export function apiErrorText(
   const field = typeof details?.field === 'string' ? details.field : undefined;
 
   if (code === 'network_error') return strings.errors.network;
+  if (code === 'push_subscription_in_use') return strings.push.subscriptionInUse;
+  if (code === 'push_subscription_changed') return strings.push.subscriptionChanged;
   if (code === 'push_subscription_expired') return strings.push.expired;
   if (code === 'push_delivery_failed') return strings.push.deliveryError;
 
