@@ -104,7 +104,7 @@ mindestens 44 Pixel hoch, Ränder über `env(safe-area-inset-*)`.
 
 | Adresse | Ansicht |
 |---|---|
-| `/` | Katalog – Produktliste mit Suchzeile und Thumbnails; Filter und Sortierung hinter „Zusätzliche Filter“ (zugeklappt, mit Zahl der gesetzten Filter), „Filter zurücksetzen“ daneben; als Preisbeobachtung markierte Einträge erscheinen erst bei einer Suche oder über den Filter; findet die Suche nach einer gültigen EAN nichts, führt „Neuen Artikel erfassen“ zum Anlegeformular mit dieser EAN, blenden nur Filter den Artikel aus, „Artikel öffnen“ zu ihm |
+| `/` | Katalog mit Suchzeile, Barcode-Suche und Direktauswahl für Produkte und Gerichte; weitere Filter und Sortierung über die Filtertaste neben der Suche; als Preisbeobachtung markierte Einträge erscheinen erst bei einer Suche oder über den Filter; findet die Suche nach einer gültigen EAN nichts, führt „Neuen Artikel erfassen“ zum Anlegeformular mit dieser EAN, blenden nur Filter den Artikel aus, „Artikel öffnen“ zu ihm |
 | `/scan` | Scanner, primäre Aktion („Kamera starten“ im Kamerafeld); darunter „Ohne Barcode erfassen“ und die Eingabe von Hand |
 | `/products/new?ean=…` | Anlegeformular mit vorbelegter EAN; über dem Foto aufklappbar „Preis erfassen“ mit dem ersten Preis und der Markierung „Preisbeobachtung“ |
 | `/products/new?kind=dish` | Anlegeformular für ein Gericht oder Rezept, ohne EAN; aufklappbar „Kosten erfassen“ |
@@ -200,10 +200,21 @@ Geräten des Kontos. An den Funktionen ändert keine davon etwas.
 
 | | Klassisch | Kompakt | Galerie |
 |---|---|---|---|
-| Listen | Karten mit vier Zeilen | Zweizeiler mit Trennlinien | Kacheln unter dem Foto, zwei je Reihe (ab 36 rem drei) |
-| Bewertung in Listen | zehn Sterne, dahinter der Schnitt | ein Stern mit Zahl | ein Stern mit Zahl |
-| Kopfzeile | App-Name und Konto | entfällt | entfällt, großer Seitentitel |
-| Navigation | Leiste mit Beschriftung | flache Leiste, nur Symbole | schwebendes Dock mit Beschriftung |
+| Listen | Karten mit Foto und eigener Bewertungszeile, ab 48 rem zweispaltig | Zweizeiler mit Trennlinien | Kacheln unter dem Foto, zwei je Reihe (ab 36 rem drei, ab 58 rem vier) |
+| Bewertung in Listen | Punktzahl von 10 und Sternreihe | Punktzahl neben dem Namen | Punktzahl auf dem Foto |
+| Kopfzeile auf dem Handy | App-Name und Konto | entfällt | entfällt, großer Seitentitel |
+| Navigation auf dem Handy | Leiste mit Beschriftung | flache Leiste, nur Symbole | schwebendes Dock mit Beschriftung |
+
+Ab 58 rem Bildschirmbreite stehen App-Name, Konto und Hauptnavigation in
+einer gemeinsamen Kopfzeile. „Artikel erfassen“ im Katalog öffnet die
+Scanseite. Das Titelbild wird mit der App ausgeliefert und gehört zum
+Offline-Cache der PWA.
+
+Im Katalog schaltet „Alle / Produkte / Gerichte“ mit einem Tipp die Art des
+Eintrags um. Suchtext und weitere Filter gelten dabei weiter. Auf dem Handy
+beginnt die Trefferliste direkt unter diesen Bedienelementen. Die Karte öffnet
+die Produktdetails. „Bewerten“ (in Kompakt und Galerie das Stiftsymbol) führt
+direkt zur eigenen Bewertung. Erst „Bewertung speichern“ übernimmt die Eingabe.
 
 Die Wahl gehört zum Konto und liegt auf dem Server (`users.appearance_*`,
 `PATCH /api/v1/auth/profile`). Im Browser kommt sie als drei Attribute an
@@ -247,7 +258,7 @@ geprüft, in beiden Modi.
 der Liste der Verwaltung gewählt, mehrere je Produkt
 (`web/src/components/CategoryPicker.tsx`). Die als „häufig genutzt“
 markierten stehen immer als Checkboxen da; alle übrigen bietet eine
-Auswahlliste „Kategorie hinzufügen …“ an – ein natives `<select>`, das auf dem
+Auswahlliste „Kategorie auswählen“ an – ein natives `<select>`, das auf dem
 iPhone das Auswahlrad öffnet. Was dort gewählt wurde, erscheint als Chip mit
 einem ×, das die Kategorie wieder abnimmt. Eine Kategorie, die eine
 Administratorin gelöscht hat, während das Formular offen war, wird beim
@@ -572,9 +583,10 @@ schneller, hält DB-Backups klein und erlaubt HTTP-Caching und Range-Requests.
   Berechtigungsprüfung – keine erratbaren Direktlinks im Webroot.
 - **Härtung:** Rate-Limit auf die Anmeldung (je Adresse und je Benutzername),
   CSRF-Schutz über `SameSite=Lax` plus Origin-Prüfung, `/healthz`-Endpunkt.
-  Die Origin-Prüfung greift bei jeder schreibenden Anfrage, die ein
-  Session-Cookie mitbringt: `Origin` beziehungsweise `Referer` muss zu
-  `server.base_url` oder zu `server.trusted_origins` passen. Eine Anmeldung
+  Bei schreibenden Anfragen muss die Herkunft aus `Origin` oder ersatzweise
+  `Referer` zu `server.base_url` oder zu `server.trusted_origins` passen.
+  Fehlen beide Angaben, ist die Anfrage nur ohne Sitzungscookie zulässig.
+  Bei einer Ablehnung meldet die API `origin_rejected` (Abschnitt 8.4). Eine Anmeldung
   unter einem Namen, den es nicht gibt, kostet dieselbe argon2id-Prüfung wie
   eine echte – sonst verriete die Antwortzeit, wer hier ein Konto hat.
 - **Grenzen:** JSON-Rumpf höchstens 1 MiB, je Upload eine Datei bis
@@ -1166,7 +1178,7 @@ Alle dort eingetragenen Werte entsprechen den Standardwerten.
 |---|---|---|---|
 | `host` | Zeichenkette | `127.0.0.1` | Adresse, an die gebunden wird |
 | `port` | Zahl 1–65535 | `8080` | Port der HTTP-Schnittstelle |
-| `base_url` | URL | `http://127.0.0.1:8080` | Öffentliche Adresse, für absolute Links und Cookies |
+| `base_url` | URL | `http://127.0.0.1:8080` | Öffentliche HTTP(S)-Adresse für Links, Cookies und Origin-Prüfung. Wildcards wie `0.0.0.0` und `::` gehören in `host` |
 | `trust_proxy` | Wahrheitswert | `false` | `X-Forwarded-*` auswerten, nur hinter vertrauenswürdigem Proxy |
 | `trusted_origins` | Liste von URLs | `[]` | Zusätzlich für schreibende Anfragen erlaubte Herkünfte; `base_url` gilt immer |
 | `static_dir` | Pfad | `""` | Verzeichnis der gebauten Weboberfläche, relativ zur Konfigurationsdatei aufgelöst; leer heißt „nur API“ (Entwicklung) |
@@ -1939,6 +1951,35 @@ Zeile mit einer Meldung übersprungen.
 **CSV** ist RFC 4180 mit Byte Order Mark, damit ein Tabellenprogramm
 „Getränke“ liest und nicht „GetrÃ¤nke“. Es ist ein reines Ausgabeformat;
 eingelesen wird die JSON-Datei.
+
+### 8.4 HTTP 403 bei Anmeldung oder Speichern
+
+Bei `forbidden` die Rechte des Kontos prüfen. Bei `origin_rejected` hat die
+Herkunftsprüfung die Anfrage abgelehnt. Schon die Anmeldung sendet einen
+POST. Deshalb kann die Seite laden, während die Anmeldung scheitert.
+
+Die Warnung `csrf.reject` nennt den Grund. Bei der Standardausgabe unter
+systemd findet man sie mit `journalctl -u product-rating -g 'csrf\.'`.
+
+- Bei `unknown_origin` die öffentliche Adresse der App mit `server.base_url`
+  vergleichen. Schema, Hostname und Port müssen stimmen. Bei einer Installation
+  unter einem Unterpfad gehört auch dieser in die URL, etwa
+  `https://produkte.example.org/rating/`. Die Origin-Prüfung selbst vergleicht
+  nur Schema, Hostname und Port.
+- Bei `no_origin` fehlt bei einer Anfrage mit Sitzungscookie sowohl `Origin`
+  als auch `Referer`. Prüfen, ob ein Proxy diese Header entfernt.
+
+Das Debian-Paket liest standardmäßig `/etc/product-rating/config.toml`.
+Nach einer Änderung mit `sudo systemctl restart product-rating` neu starten.
+Die mitgelieferten Compose-Dateien übernehmen `PRODUCT_RATING_BASE_URL` als
+`PR_SERVER__BASE_URL`. Nach einer Änderung den Container neu erstellen.
+
+`csrf.address_mismatch` meldet pro Prozess bis zu acht verschiedene unbekannte
+Zieladressen. Die Angabe kann die interne Adresse eines Proxys oder einen
+fremden Hostnamen enthalten. Vor einer Änderung die tatsächlich vorgesehene
+Adresse prüfen. `server.trust_proxy` nur aktivieren, wenn die App ausschließlich
+über einen vertrauenswürdigen Proxy erreichbar ist, der die weitergereichten
+Header selbst setzt. Diese Diagnose erweitert die erlaubten Herkünfte nicht.
 
 ---
 

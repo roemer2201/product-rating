@@ -36,7 +36,7 @@ const CATEGORIES = { path: '/categories', body: { categories: CATEGORY_LIST } };
  * the navigation, the catalogue is one tap away and the way back is the
  * browser history, which is what a swipe from the edge of the screen uses.
  */
-function renderProduct(withNavigation = false) {
+function renderProduct(withNavigation = false, route = '/products/prod-1') {
   return renderWithProviders(
     <Routes>
       <Route element={withNavigation ? <AppLayout /> : <DraftLayout />}>
@@ -53,7 +53,7 @@ function renderProduct(withNavigation = false) {
         />
       </Route>
     </Routes>,
-    { route: '/products/prod-1' },
+    { route },
   );
 }
 
@@ -88,6 +88,39 @@ function holdResponse<T>(body: T) {
 }
 
 describe('ProductPage', () => {
+  it('moves focus to the rating after the linked product loads', async () => {
+    mockFetch([
+      { path: '/auth/me', body: { user: testUser } },
+      CATEGORIES,
+      { path: '/products/prod-1', body: { product: makeProductDetail() } },
+    ]);
+    // jsdom has no layout or scrollIntoView.
+    const scroll = vi.fn();
+    const previous = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      value: scroll,
+      configurable: true,
+    });
+    try {
+      renderProduct(false, '/products/prod-1#rating');
+      const heading = await screen.findByRole('heading', { name: strings.rating.own });
+      await waitFor(() => expect(heading).toHaveFocus());
+      expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+
+      // The editor mounts again once the product form closes; the link has
+      // done its job by then and must not pull the screen down a second time.
+      const user = userEvent.setup();
+      scroll.mockClear();
+      await user.click(screen.getByRole('button', { name: strings.product.editTitle }));
+      await user.click(screen.getByRole('button', { name: strings.common.cancel }));
+      expect(await screen.findByRole('heading', { name: strings.rating.own })).not.toHaveFocus();
+      expect(scroll).not.toHaveBeenCalled();
+    } finally {
+      if (previous) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', previous);
+      else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+    }
+  });
+
   it('shows the product with its average and its own rating', async () => {
     mockFetch([
       { path: '/auth/me', body: { user: testUser } },

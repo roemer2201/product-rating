@@ -34,6 +34,7 @@ Legende: **[S]** klein (< 30 min) · **[M]** mittel · **[L]** groß, ggf. weite
 - [x] **[S]** `config/config.example.toml` mit allen Schlüsseln und Kommentaren schreiben
 - [x] **[S]** Konfigurationstabelle in `README.md` mit dem Schema abgleichen
 - [x] **[S]** Tests: fehlende Datei, ungültiger Wert, Env-Überschreibung, relative Pfade
+- [x] **[S]** Wildcards in `server.base_url` beim Start ablehnen und auf `server.host` verweisen
 
 ## M2 – Datenbank und Migrationen
 
@@ -205,6 +206,8 @@ Legende: **[S]** klein (< 30 min) · **[M]** mittel · **[L]** groß, ggf. weite
 
 ## M11 – Debian-Paket
 
+- [x] **[M]** Wildcard-Bindung unter systemd und in Containern mit gesperrter Schnittstellenabfrage unterstützen
+
 - [x] **[M]** `packaging/debian/control`: Paketname, Abhängigkeit `nodejs (>= 22)`, `adduser`, architekturabhängig
 - [x] **[M]** Buildskript `npm run package:deb`: Bundle bauen, Baum unter `packaging/build/` aufbauen, `dpkg-deb --build`
 - [x] **[S]** Dateibaum: `/opt/product-rating`, `/etc/product-rating`, `/var/lib/product-rating/{db,uploads,tmp}`, `/var/log/product-rating`
@@ -248,6 +251,9 @@ Legende: **[S]** klein (< 30 min) · **[M]** mittel · **[L]** groß, ggf. weite
       eigene Skripte ergänzen
 
 ## M12 – Mitgelieferte Konfigurationen
+
+- [x] **[S]** Fehlende Rechte von abgewiesenen Herkünften unterscheiden und Proxy-Hinweise in Log und README aufnehmen
+- [ ] **[S]** Prüfen, ob `proxy-config` die öffentliche Adresse auf ausdrücklichen Wunsch in die Konfiguration übernehmen soll
 
 - [x] **[M]** `packaging/examples/nginx/product-rating.conf`: TLS-Vhost, `proxy_pass`, `client_max_body_size`, `X-Forwarded-*`, Security-Header, Cache-Regeln für Assets
 - [x] **[S]** nginx-Variante für Betrieb unter einem Unterpfad
@@ -303,6 +309,7 @@ Legende: **[S]** klein (< 30 min) · **[M]** mittel · **[L]** groß, ggf. weite
 - [ ] **[S]** Die 100-Megapixel-Grenze der Bildverarbeitung ist ungetestet: ein Testbild dieser Größe zu erzeugen kostet mehr Speicher, als ein Testlauf haben sollte. Geprüft ist nur, dass die Option gesetzt wird
 - [ ] **[S]** Die beiden Workflows sind noch nie gelaufen – sie werden mit diesem Commit überhaupt erst angelegt. Beim ersten Lauf gegenprüfen: `ubuntu-24.04-arm` als Runner, das Anmelden an der GHCR, `push-by-digest` und das Zusammenführen der Manifeste
 - [ ] **[S]** Der Installationsdurchlauf lief ohne systemd (Container ohne PID 1): Verzeichnisse, Rechte, Secret, Migrationen, CLI, Start des Servers und `purge` sind geprüft, `systemctl start` und der Neustart beim Upgrade nicht. Der CI-Workflow holt genau das auf einem echten Runner nach
+- [ ] **[S]** In der Paket-CI die systemd-Installation zusätzlich mit `server.host = "0.0.0.0"` starten und den Zustand nach dem ersten Aufruf von `/healthz` prüfen
 - [x] **[S]** `armhf` ist seit dem 22.08.2026 baubar, aber ungetestet: Es gibt keinen Runner dafür, und `better-sqlite3` hat dort keinen Prebuild, wird also bei jedem Bau übersetzt (mehrere Minuten). Beim ersten produktiven Lauf gegenprüfen, ob das Paket startet und Abfragen beantwortet; danach entscheiden, ob armhf in README 7.2 als unterstützte Architektur genannt wird. Stand 2026-08-24: Alle bisherigen Tests und Produkterfassungen liefen bereits auf `armhf` – als unterstützte Architektur in README 7.2 aufgenommen
 - [ ] **[S]** `.npmrc` setzt `engine-strict=true`, `jsdom` (nur Test-Abhängigkeit) verlangt Node `^22.22.2`. Ubuntu liefert derzeit `22.22.1`, dort scheitert `npm install` ohne `--engine-strict=false`. Für den Paketbau ist das am 22.08.2026 gelöst (`install_runtime_dependencies` schaltet die Regel ab, `check_prerequisites` prüft die Node-Version selbst); offen bleibt der Entwicklungs-Install. Prüfen, ob die Anforderung mit einem `jsdom`-Update verschwindet oder ob die Regel für Entwicklungsabhängigkeiten zu streng ist
 
@@ -489,6 +496,11 @@ so freigegeben.
       Betrag („Komma oder Punkt, beides geht“) entfällt
 - [x] Katalog aufgeräumt: nur die Suchzeile sichtbar, Filter und Sortierung
       hinter „Zusätzliche Filter“; neuer Filter „Enthält Preis“ (`hasPrice`)
+- [x] Katalog mit Suchzeile und direkter Auswahl der Art. Weitere Filter
+      einschließlich „Enthält Preis“ (`hasPrice`) und Sortierung aufklappbar
+- [x] Anmeldung, Katalog und Navigation für kleine und große Bildschirme
+      überarbeiten. Direkter Link zur eigenen Bewertung in allen drei Layouts
+- [x] „Kategorie auswählen“ als Platzhalter der zusätzlichen Kategorien
 - [x] Markierung „Preisbeobachtung“ am Eintrag (Spalte `products.price_watch`,
       Migration `0012`): nur wegen des Preises erfasste Artikel blendet der
       Katalog ohne Suchbegriff aus, bei einer Suche erscheinen sie; Filter

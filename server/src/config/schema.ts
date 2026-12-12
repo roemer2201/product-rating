@@ -25,7 +25,19 @@ const serverSection = z.strictObject({
   host: z.string().min(1).default('127.0.0.1'),
   port: z.int().min(1).max(65535).default(DEFAULT_PORT),
   /** Public origin, used for absolute links and cookie settings. */
-  base_url: z.url().default(`http://127.0.0.1:${DEFAULT_PORT}`),
+  base_url: z
+    .url({ protocol: /^https?$/ })
+    .refine((value) => {
+      // `new URL` rather than `URL.parse`, which Node only has from 22.1 on.
+      let hostname: string;
+      try {
+        hostname = new URL(value).hostname;
+      } catch {
+        return true; // Reported by the URL check above.
+      }
+      return hostname !== '0.0.0.0' && hostname !== '[::]';
+    }, 'use the public URL here, wildcard addresses belong in server.host')
+    .default(`http://127.0.0.1:${DEFAULT_PORT}`),
   /** Evaluate `X-Forwarded-*`; only enable behind a trusted reverse proxy. */
   trust_proxy: z.boolean().default(false),
   /**

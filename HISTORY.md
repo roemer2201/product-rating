@@ -5,6 +5,44 @@ Eintrag nennt Datum, Umfang der Arbeit und die dabei getroffenen Entscheidungen.
 
 ---
 
+## 2026-12-12 – Katalog, Herkunftsprüfung und Dienststart (0.20.0)
+
+- Anmeldung und Katalog verwenden das neue Layout. Auf breiten Bildschirmen
+  steht die Navigation oben. Der Katalog zeigt die Auswahl zwischen Produkten
+  und Gerichten direkt an. „Bewerten“ führt auch nach dem Anmelden zur eigenen
+  Bewertung. Die Kategorienliste trägt die Beschriftung „Kategorie auswählen“.
+- Der Service Worker für Web Push speichert auch das Titelbild im Offline-Cache.
+  Die API bleibt vom Cache ausgenommen.
+- Die API unterscheidet fehlende Rechte von unbekannter und fehlender Herkunft.
+  Die Warnungen berücksichtigen die Proxy-Einstellung und protokollieren nur
+  die Herkunft, auch wenn ein Referer Pfad und Suchparameter enthält.
+- Die Konfiguration weist Wildcard-Adressen in `server.base_url` beim Start ab.
+  Für die Bindung an `0.0.0.0` erlaubt die systemd-Unit die Abfrage lokaler
+  Schnittstellen. Sperrt der Container diese Abfrage, startet der Server ohne
+  die Auflistung der Adressen im Log.
+- Die Versionsangaben der älteren Branches sind zusammengeführt. Der Eintrag
+  für Web Push in 0.19.0 bleibt erhalten.
+- Korrekturen aus dem Review von PR #64:
+  - Das Produktfoto reserviert seinen Platz über die gespeicherte Breite und
+    Höhe. Sonst schiebt ein nachgeladenes Foto auf dem iPhone die Bewertung
+    nach dem Sprung über `#rating` wieder aus dem Bild.
+  - Der Sprung zur eigenen Bewertung passiert einmal je Verlaufseintrag.
+    Nach dem Schließen des Produktformulars springt die Seite nicht erneut.
+  - Der Umschalter „Alle / Produkte / Gerichte“ markiert die Auswahl unter
+    erzwungenen Farben (Windows-Kontrastmodus) mit einem Rahmen.
+  - Einträge in `server.trusted_origins` mit anderem Schema als http(s)
+    erzeugen beim Start die Warnung `csrf.ignored_origin`. Bisher fielen sie
+    stillschweigend weg.
+  - Die Prüfung von `server.base_url` verwendet `new URL()` statt
+    `URL.parse`, das es erst ab Node 22.1 gibt.
+  - Der Changelog weist darauf hin, dass eine Wildcard in `server.base_url`
+    das Upgrade beim Migrationsschritt abbricht.
+  - Zwei in TODO.md umformulierte bzw. gelöschte Punkte sind wiederhergestellt,
+    die neuen Punkte stehen daneben.
+  - Bewusst nicht geändert: Die Warnung `csrf.reject` bleibt ohne Begrenzung
+    und die acht Plätze für `csrf.address_mismatch` bleiben, wie in README 8.4
+    beschrieben.
+
 ## 2026-12-12 – Web Push bei Kontowechsel und verspäteten Antworten (PR #63)
 
 - Statusabfrage, Test und Abmeldung prüfen wie die Aktivierung das angezeigte

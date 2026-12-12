@@ -49,6 +49,14 @@ export class ForbiddenError extends ServiceError {
   }
 }
 
+/** 403 – missing or unrecognised origin, independent of account permissions. */
+export class OriginRejectedError extends ServiceError {
+  constructor(message: string, details?: Record<string, unknown>) {
+    super(403, 'origin_rejected', message, details);
+    this.name = 'OriginRejectedError';
+  }
+}
+
 /** 404 – the addressed object does not exist (or must not be revealed). */
 export class NotFoundError extends ServiceError {
   constructor(message = 'not found', details?: Record<string, unknown>) {

@@ -39,6 +39,8 @@ interface ProductDraft {
   rating?: RatingDraft | undefined;
   ratingPending?: 'save' | 'remove' | 'queue' | undefined;
   ratingError?: Error | undefined;
+  /** A `#rating` link has brought the own rating into view once already. */
+  ratingTargetShown?: boolean;
   /** A price being entered into the list. */
   price?: PriceFieldValues | undefined;
   pricePending?: 'save' | 'queue' | undefined;
