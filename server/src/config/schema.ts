@@ -104,13 +104,17 @@ const logSection = z
     path: ['file'],
   });
 
+const pushSection = z.strictObject({
+  enabled: z.boolean().default(false),
+  secret_file: z.string().min(1).default(`/etc/${APP_NAME}/push-vapid.key`),
+});
+
 const appSection = z
   .strictObject({
     title: z.string().min(1).max(100).default('product-rating'),
     /**
      * Reserved switch for looking products up in an external database. The
-     * application deliberately makes no outbound requests, so enabling it is
-     * rejected until an implementation exists.
+     * application rejects this switch until an implementation exists.
      */
     external_lookup: z.boolean().default(false),
     /**
@@ -133,7 +137,7 @@ const appSection = z
       .default('EUR'),
   })
   .refine((value) => value.external_lookup === false, {
-    message: 'external_lookup is not implemented; this application makes no outbound requests',
+    message: 'external_lookup is not implemented',
     path: ['external_lookup'],
   });
 
@@ -147,6 +151,7 @@ export const sectionSchemas = {
   uploads: uploadsSection,
   auth: authSection,
   log: logSection,
+  push: pushSection,
   app: appSection,
 } as const;
 
@@ -156,6 +161,7 @@ export const configSchema = z.strictObject({
   uploads: uploadsSection.prefault({}),
   auth: authSection.prefault({}),
   log: logSection.prefault({}),
+  push: pushSection.prefault({}),
   app: appSection.prefault({}),
 });
 

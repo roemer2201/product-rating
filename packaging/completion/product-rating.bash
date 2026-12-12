@@ -166,6 +166,7 @@ _product_rating_set_value()
         auth.login_rate_limit_per_minute auth.argon2_memory_mib
         auth.argon2_time_cost auth.argon2_parallelism auth.min_password_length
         log.level log.format log.destination log.file
+        push.enabled push.secret_file
         app.title app.external_lookup app.trash_retention_days app.currency)
     if [[ "${cur}" != *=* ]]; then
         for candidate in "${config_keys[@]}"; do
@@ -183,12 +184,12 @@ _product_rating_set_value()
         log.level) _product_rating_candidates error warn info debug ;;
         log.format) _product_rating_candidates json pretty ;;
         log.destination) _product_rating_candidates stdout file syslog ;;
-        server.trust_proxy|uploads.strip_exif)
+        server.trust_proxy|uploads.strip_exif|push.enabled)
             _product_rating_candidates true false ;;
         # The schema reserves this key but rejects enabling it until an
         # external lookup implementation exists.
         app.external_lookup) _product_rating_candidates false ;;
-        paths.database|auth.secret_file|log.file) "${filedir}" ;;
+        paths.database|auth.secret_file|log.file|push.secret_file) "${filedir}" ;;
         paths.uploads|paths.temp|server.static_dir) "${filedir}" -d ;;
         *) ;;
     esac

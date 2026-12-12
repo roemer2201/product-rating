@@ -45,6 +45,7 @@ function resolveConfigPaths(config: AppConfig, baseDir: string): AppConfig {
     },
     auth: { ...config.auth, secret_file: absolute(config.auth.secret_file) },
     log: { ...config.log, file: absolute(config.log.file) },
+    push: { ...config.push, secret_file: absolute(config.push.secret_file) },
   };
 }
 

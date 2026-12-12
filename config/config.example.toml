@@ -92,10 +92,16 @@ destination = "stdout"
 # geprüft und bei Bedarf angelegt; die Rotation macht logrotate.
 file = "/var/log/product-rating/app.log"
 
+[push]
+# Erst aktivieren, wenn die VAPID-Schlüsseldatei existiert und HTTPS für
+# server.base_url eingerichtet ist. Danach schaltet ein App-Admin Push frei.
+enabled = false
+secret_file = "/etc/product-rating/push-vapid.key"
+
 [app]
 title = "product-rating"
-# Bewusst deaktiviert: die Anwendung erzeugt keinen ausgehenden Netzwerkverkehr.
-# Ein Aktivieren wird beim Start abgelehnt, solange es keine Implementierung gibt.
+# Vorgemerkt für externe Produktdatenbanken. Der Server lehnt eine Aktivierung
+# ab, solange die Suche in externen Datenbanken fehlt.
 external_lookup = false
 # Tage, die ein geloeschtes Produkt im Papierkorb liegt, bevor es endgueltig
 # entfernt wird (samt Bewertungen, Fotos und Bilddateien). 0 = nie automatisch;

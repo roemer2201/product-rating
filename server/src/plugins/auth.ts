@@ -144,7 +144,7 @@ export function registerAuth(app: FastifyInstance): void {
     request.session = touched;
   });
 
-  // Bind queued requests to their original owner even if another tab changed
+  // Bind requests to their original account even if another tab changed
   // the shared session cookie between the client's check and this request.
   app.addHook('onRequest', async (request) => {
     const expected = request.headers['x-capture-owner'];

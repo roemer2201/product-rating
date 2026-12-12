@@ -5,6 +5,7 @@ import { RequireAuth } from '@/components/RequireAuth';
 import { AdminCategoriesPage } from '@/routes/AdminCategoriesPage';
 import { AdminInvitesPage } from '@/routes/AdminInvitesPage';
 import { AdminPage } from '@/routes/AdminPage';
+import { AdminPushPage } from '@/routes/AdminPushPage';
 import { AdminTrashPage } from '@/routes/AdminTrashPage';
 import { AdminUsersPage } from '@/routes/AdminUsersPage';
 import { CataloguePage } from '@/routes/CataloguePage';
@@ -55,6 +56,7 @@ export default function App() {
             <Route path="invites" element={<AdminInvitesPage />} />
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="trash" element={<AdminTrashPage />} />
+            <Route path="push" element={<AdminPushPage />} />
           </Route>
         </Route>
       </Route>

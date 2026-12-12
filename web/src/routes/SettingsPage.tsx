@@ -12,6 +12,7 @@ import { EmptyState, ErrorNotice, SkeletonList } from '@/components/Feedback';
 import { CaptureQueue } from '@/components/CaptureQueue';
 import { ChoiceGroup } from '@/components/ChoiceGroup';
 import { Field } from '@/components/Field';
+import { DevicePushSettings } from '@/components/DevicePushSettings';
 import { errorMessage, isApiError } from '@/lib/api';
 import { describeUserAgent, formatDate, formatRelative } from '@/lib/format';
 import { fieldErrors, type FieldErrors } from '@/lib/forms';
@@ -291,6 +292,8 @@ export function SettingsPage() {
           />
         </section>
       )}
+
+      {user && <DevicePushSettings key={user.id} userId={user.id} />}
 
       <section className="section">
         <h2 className="section__title">{strings.settings.passwordTitle}</h2>

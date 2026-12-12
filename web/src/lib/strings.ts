@@ -16,6 +16,11 @@
 
 import { RATING_MAX_STARS } from '@product-rating/shared';
 
+export const pushTestMessage = {
+  title: 'product-rating',
+  body: 'Das ist eine Testmitteilung.',
+};
+
 export const strings = {
   app: {
     name: 'product-rating',
@@ -659,6 +664,36 @@ export const strings = {
 
   /* --------------------------------------------------------------- admin */
 
+  push: {
+    title: 'Benachrichtigungen',
+    adminSummary: 'Push-Mitteilungen für diese Instanz freigeben',
+    adminIntro: 'Nach der Freigabe kann jedes Konto Mitteilungen pro Gerät aktivieren.',
+    adminNotConfigured: 'Web Push ist in der Serverkonfiguration noch deaktiviert.',
+    adminEnable: 'Web Push freigeben',
+    adminDisable: 'Web Push sperren',
+    disabled: 'Web Push ist für diese Instanz gesperrt.',
+    enabledOnDevice: 'Mitteilungen sind auf diesem Gerät aktiviert.',
+    disabledOnDevice: 'Mitteilungen sind auf diesem Gerät deaktiviert.',
+    unsupported:
+      'Hier sind Push-Mitteilungen nicht verfügbar. Öffne product-rating auf dem iPhone oder iPad als Web-App über den Home-Bildschirm.',
+    workerUnavailable:
+      'Die Web-App ist noch nicht für Mitteilungen bereit. Versuche es erneut oder lade die Seite neu.',
+    subscriptionChanged: 'Das Push-Abo hat sich inzwischen geändert. Prüfe den aktuellen Status.',
+    loadingWorker: 'Die Web-App wird für Benachrichtigungen vorbereitet.',
+    permissionDenied: 'Erlaube Mitteilungen für product-rating in den Systemeinstellungen.',
+    replaceSubscription:
+      'Die Push-Schlüssel haben sich geändert. Deaktiviere das Abo und aktiviere es erneut.',
+    activate: 'Mitteilungen aktivieren',
+    deactivate: 'Mitteilungen deaktivieren',
+    removeLocal: 'Lokales Abo entfernen',
+    subscriptionInUse:
+      'Das Abo gehört zu einer anderen Sitzung. Entferne das lokale Abo und aktiviere Mitteilungen erneut.',
+    sendTest: 'Testmitteilung senden',
+    testAccepted: 'Der Push-Dienst hat die Testmitteilung angenommen.',
+    expired: 'Das Push-Abo ist abgelaufen. Aktiviere Mitteilungen erneut.',
+    deliveryError: 'Die Testmitteilung konnte nicht an den Push-Dienst übergeben werden.',
+  },
+
   admin: {
     title: 'Verwaltung',
     intro: 'Was nur Administratoren dürfen. Alles hier gilt für den ganzen Haushalt.',
@@ -766,6 +801,10 @@ export function apiErrorText(
   const field = typeof details?.field === 'string' ? details.field : undefined;
 
   if (code === 'network_error') return strings.errors.network;
+  if (code === 'push_subscription_in_use') return strings.push.subscriptionInUse;
+  if (code === 'push_subscription_changed') return strings.push.subscriptionChanged;
+  if (code === 'push_subscription_expired') return strings.push.expired;
+  if (code === 'push_delivery_failed') return strings.push.deliveryError;
 
   if (status === 400) {
     if (field === 'password' && typeof details?.minimum === 'number') {

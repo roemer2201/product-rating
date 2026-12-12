@@ -38,12 +38,11 @@ interface RouteRule {
    */
   endsSession?: true;
   /**
-   * A 403 from this route can also come from the ownership check behind the
-   * guard, because the placeholder identifier belongs to nobody. Only the
-   * absence of a 401 is asserted for these; ownership itself is tested where
-   * there are real objects to own.
+   * The route may still return 403 after authentication because its resource
+   * belongs to another account or the optional feature is disabled. Other
+   * tests check these conditions against configured instances and real data.
    */
-  ownership?: true;
+  mayForbid?: true;
 }
 
 /** Placeholders: no route may get as far as looking at them. */
@@ -113,7 +112,7 @@ const ROUTES: RouteRule[] = [
     url: `/api/v1/auth/sessions/${UNKNOWN_ID}`,
     pattern: '/api/v1/auth/sessions/:id',
     access: 'user',
-    ownership: true,
+    mayForbid: true,
   },
   {
     method: 'POST',
@@ -252,7 +251,7 @@ const ROUTES: RouteRule[] = [
     url: `/api/v1/prices/${UNKNOWN_ID}`,
     pattern: '/api/v1/prices/:id',
     access: 'user',
-    ownership: true,
+    mayForbid: true,
   },
 
   {
@@ -294,6 +293,36 @@ const ROUTES: RouteRule[] = [
     url: `/api/v1/trash/${UNKNOWN_ID}`,
     pattern: '/api/v1/trash/:id',
     access: 'admin',
+  },
+
+  { method: 'GET', url: '/api/v1/admin/push', pattern: '/api/v1/admin/push', access: 'admin' },
+  {
+    method: 'PATCH',
+    url: '/api/v1/admin/push',
+    pattern: '/api/v1/admin/push',
+    access: 'admin',
+    payload: { enabled: false },
+  },
+  { method: 'GET', url: '/api/v1/push', pattern: '/api/v1/push', access: 'user' },
+  {
+    method: 'PUT',
+    url: '/api/v1/push/subscriptions',
+    pattern: '/api/v1/push/subscriptions',
+    access: 'user',
+    mayForbid: true,
+  },
+  {
+    method: 'DELETE',
+    url: `/api/v1/push/subscriptions/${UNKNOWN_ID}`,
+    pattern: '/api/v1/push/subscriptions/:id',
+    access: 'user',
+  },
+  {
+    method: 'POST',
+    url: `/api/v1/push/subscriptions/${UNKNOWN_ID}/test`,
+    pattern: '/api/v1/push/subscriptions/:id/test',
+    access: 'user',
+    mayForbid: true,
   },
 
   { method: 'GET', url: '/api/v1/ratings/mine', pattern: '/api/v1/ratings/mine', access: 'user' },
@@ -468,7 +497,7 @@ describe('with an ordinary account', () => {
       const response = await request(rule, userCookie);
       expect(response.statusCode, `${rule.method} ${rule.url}`).not.toBe(401);
 
-      if (rule.ownership === true) continue;
+      if (rule.mayForbid === true) continue;
       const refused = response.statusCode === 403;
       expect(refused, `${rule.method} ${rule.url}`).toBe(rule.access === 'admin');
     }
@@ -480,7 +509,7 @@ describe('with an administrator', () => {
     for (const rule of ROUTES) {
       const response = await request(rule, adminCookie);
       expect(response.statusCode, `${rule.method} ${rule.url}`).not.toBe(401);
-      if (rule.ownership !== true) {
+      if (rule.mayForbid !== true) {
         expect(response.statusCode, `${rule.method} ${rule.url}`).not.toBe(403);
       }
     }
