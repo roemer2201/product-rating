@@ -174,6 +174,24 @@ describe('ApiError', () => {
     expect((error as ApiError).details).toEqual({ field: 'username' });
   });
 
+  it.each([
+    ['origin_rejected', 'unknown_origin', strings.errors.originRejected],
+    ['origin_rejected', 'no_origin', strings.errors.missingOrigin],
+    ['forbidden', 'no_origin', strings.errors.forbidden],
+  ] as const)('explains HTTP 403 for %s / %s', async (code, reason, message) => {
+    mockFetch([
+      {
+        path: '/auth/login',
+        method: 'POST',
+        status: 403,
+        body: { error: { code, message: 'request rejected', details: { reason } } },
+      },
+    ]);
+    await expect(api.auth.login({ username: 'anna', password: 'geheim' })).rejects.toMatchObject({
+      message,
+    });
+  });
+
   it('passes on the minimum password length', async () => {
     mockFetch([
       {

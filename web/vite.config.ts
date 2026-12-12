@@ -84,7 +84,7 @@ export default defineConfig({
         // `start_url` and `scope` are left to the plugin, which derives both
         // from Vite's `base`. A deployment under a sub-path only has to set
         // that one option.
-        background_color: '#f4f4f6',
+        background_color: '#f6f6f1',
         // The colour of the header, so the iOS status bar continues it instead
         // of drawing a seam across the top of the screen.
         theme_color: '#ffffff',
@@ -111,7 +111,7 @@ export default defineConfig({
       },
 
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,webmanifest}'],
         // The large barcode decoder is fetched when the camera needs it.
         globIgnores: ['**/*.wasm'],
       },

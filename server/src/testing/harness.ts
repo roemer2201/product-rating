@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
-import { buildApp } from '../app.js';
+import { buildApp, type BuildAppOptions } from '../app.js';
 import { parseConfig, type AppConfig } from '../config/index.js';
 import { createTestDatabase, type TestDatabase } from '../db/testing.js';
 import type { RawConfig } from '../config/index.js';
@@ -30,6 +30,7 @@ export interface TestApp {
 export interface CreateTestAppOptions {
   /** Configuration overrides, merged into the defaults before validation. */
   config?: RawConfig;
+  logger?: BuildAppOptions['logger'];
 }
 
 /**
@@ -62,6 +63,7 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
     config,
     db: database.db,
     secret: TEST_SECRET,
+    logger: options.logger,
     // The periodic sweep would keep a timer around for every test app.
     sessionCleanup: false,
   });

@@ -1,3 +1,6 @@
+import { once } from 'node:events';
+import os from 'node:os';
+import type { FastifyInstance } from 'fastify';
 import { APP_NAME } from '../version.js';
 import { buildApp } from '../app.js';
 import { readSessionSecret } from '../config/index.js';
@@ -24,6 +27,28 @@ Configuration options are accepted as well; "${APP_NAME} help" lists them.
 Examples:
   ${APP_NAME} serve
   ${APP_NAME} serve --log-level debug --port 9090`;
+
+/**
+ * Fastify expands 0.0.0.0 into interface addresses for its startup log.
+ * If a container forbids that lookup, the exception occurs in the listening
+ * event, outside the promise returned by app.listen(). In that one case
+ * start the same HTTP server after plugin initialisation, without enumeration.
+ * This path does not run onListen hooks. The app uses onClose for cleanup.
+ */
+export async function listen(app: FastifyInstance, host: string, port: number): Promise<void> {
+  if (host === '0.0.0.0') {
+    try {
+      os.networkInterfaces();
+    } catch {
+      await app.ready();
+      app.server.listen({ host, port });
+      await once(app.server, 'listening');
+      app.log.info({ host, port }, 'listening without interface enumeration');
+      return;
+    }
+  }
+  await app.listen({ host, port });
+}
 
 export const serveCommand: CliCommand = {
   name: 'serve',
@@ -127,7 +152,7 @@ export const serveCommand: CliCommand = {
         process.once(signal, shutdown);
       }
 
-      app.listen({ host: config.server.host, port: config.server.port }).catch((error: unknown) => {
+      listen(app, config.server.host, config.server.port).catch((error: unknown) => {
         app.log.error(error, 'failed to start server');
         database.close();
         void logging.close().then(() => {

@@ -87,8 +87,8 @@ export const strings = {
     submit: 'Anmelden',
     submitting: 'Wird angemeldet …',
     wrongCredentials: 'Benutzername oder Passwort ist falsch.',
-    noAccount: 'Noch kein Konto? Mit einem Einladungscode registrieren.',
-    toRegister: 'Registrieren',
+    noAccount: 'Du hast einen Einladungscode?',
+    toRegister: 'Konto anlegen',
   },
 
   register: {
@@ -168,6 +168,10 @@ export const strings = {
     network: 'Keine Verbindung zum Server. Bitte die Netzwerkverbindung prüfen.',
     unauthorized: 'Die Anmeldung ist abgelaufen. Bitte erneut anmelden.',
     forbidden: 'Dafür fehlen die Rechte.',
+    originRejected:
+      'Der Server hat die Herkunft der Anfrage abgelehnt. Bitte die öffentliche Adresse der App mit server.base_url abgleichen lassen.',
+    missingOrigin:
+      'Die Herkunft der Anfrage fehlt. Bitte prüfen lassen, ob ein Proxy die Header Origin und Referer entfernt.',
     notFound: 'Das gibt es hier nicht (mehr).',
     conflict: 'Das gibt es schon.',
     invalidRequest: 'Die Eingabe passt nicht. Bitte prüfen.',
@@ -335,7 +339,7 @@ export const strings = {
       'Häufige Kategorien zum Ankreuzen, alle weiteren über die Auswahl darunter. Mehrere sind möglich.',
     categoriesFrequent: 'Häufig genutzt',
     categoryAdd: 'Weitere Kategorie',
-    categoryAddPlaceholder: 'Kategorie hinzufügen …',
+    categoryAddPlaceholder: 'Kategorie auswählen',
     categoryRemove: (name: string) => `${name} entfernen`,
     categoriesLoading: 'Kategorien werden geladen …',
     categoriesUnavailable: 'Die Kategorien lassen sich gerade nicht laden.',
@@ -480,12 +484,12 @@ export const strings = {
 
   rating: {
     own: 'Deine Bewertung',
+    rate: 'Bewerten',
+    rateProduct: (name: string) => `„${name}“ bewerten`,
     ownNone: 'Noch nicht bewertet',
     average: 'Durchschnitt',
     averageNone: 'Noch keine Bewertung',
     count: (count: number) => (count === 1 ? '1 Bewertung' : `${count} Bewertungen`),
-    /* Average and count in a list row, where the long form would not fit. */
-    averageShort: (average: string, count: number) => `${average} (${count})`,
     starsLabel: 'Sterne',
     starLabel: (stars: number) => (stars === 1 ? '1 Stern' : `${stars} Sterne`),
     starsOf: (stars: number) => `${stars} von ${RATING_MAX_STARS} Sternen`,
@@ -509,10 +513,10 @@ export const strings = {
 
   catalogue: {
     title: 'Katalog',
+    capture: 'Artikel erfassen',
     search: 'Suchen',
     clearSearch: 'Suche leeren',
-    // Short enough for a narrow phone; variant and source are searched too.
-    searchPlaceholder: 'Name, Marke, Kategorie oder EAN',
+    searchPlaceholder: 'Suchen …',
     // Not "Scannen": that is the screen in the navigation, which creates a
     // product. This one only fills the search field, and a screen reader
     // announces both one after the other.
@@ -521,7 +525,7 @@ export const strings = {
     category: 'Kategorie',
     allCategories: 'Alle Kategorien',
     kind: 'Art',
-    allKinds: 'Alles',
+    allKinds: 'Alle',
     kindProduct: 'Produkte',
     kindDish: 'Gerichte',
     minStars: 'Mindestens',
@@ -552,7 +556,8 @@ export const strings = {
     resetFilters: 'Filter zurücksetzen',
     // "Einträge", not "Produkte": the catalogue holds dishes as well.
     total: (count: number) => (count === 1 ? '1 Eintrag' : `${count} Einträge`),
-    empty: 'Der Katalog ist noch leer. Scanne das erste Produkt.',
+    empty:
+      'Der Katalog ist noch leer. Über „Artikel erfassen“ legst du dein erstes Produkt oder Gericht an.',
     emptyFiltered: 'Zu dieser Suche gibt es nichts. Vielleicht mit weniger Filtern?',
     // A search for a valid EAN that found nothing: an EAN is unique, so this
     // means the product has not been entered yet - unless a filter hides it.
@@ -613,7 +618,7 @@ export const strings = {
     layouts: {
       classic: {
         name: 'Klassisch',
-        hint: 'Karten mit allen Sternen, Navigation mit Beschriftung.',
+        hint: 'Produktkarten mit Foto, Sternen und Link zum Bewerten.',
       },
       compact: { name: 'Kompakt', hint: 'Dichte Liste, mehr Einträge auf einem Bildschirm.' },
       gallery: { name: 'Galerie', hint: 'Kacheln mit großen Fotos, schwebende Navigation.' },
@@ -833,6 +838,11 @@ export function apiErrorText(
     // password any more says so, because "wrong password" would be a dead end.
     if (details?.reason === 'password_reset_required') return strings.errors.passwordResetRequired;
     return strings.errors.unauthorized;
+  }
+  if (status === 403 && code === 'origin_rejected') {
+    return details?.reason === 'no_origin'
+      ? strings.errors.missingOrigin
+      : strings.errors.originRejected;
   }
   if (status === 403) return strings.errors.forbidden;
   if (status === 404) return strings.errors.notFound;
