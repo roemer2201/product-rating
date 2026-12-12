@@ -1810,12 +1810,15 @@ img.product-card__thumb {
   color: var(--color-page);
 }
 
-.choice--segmented .choice__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+/* Keep the native radio where the checked label cannot be styled. */
+@supports selector(:has(:checked)) {
+  .choice--segmented .choice__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 .choice--segmented .choice__option:focus-within {
@@ -1823,14 +1826,15 @@ img.product-card__thumb {
   outline-offset: 1px;
 }
 
-/*
- * The radio is hidden here, and forced colours (Windows high contrast) drop
- * the fill that marks the option in force. A frame survives them.
- */
+/* Forced colours remove the fill. Keep the outline free for keyboard focus. */
 @media (forced-colors: active) {
-  .choice--segmented .choice__option:has(:checked) {
-    outline: 2px solid;
-    outline-offset: -2px;
+  .choice--segmented .choice__option:has(:checked)::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 2px solid;
+    border-radius: inherit;
+    pointer-events: none;
   }
 }
 

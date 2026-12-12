@@ -5,6 +5,18 @@ Eintrag nennt Datum, Umfang der Arbeit und die dabei getroffenen Entscheidungen.
 
 ---
 
+## 2026-12-12 – Abschlussreview von PR #64
+
+- Die Warnung `csrf.ignored_origin` nennt die Position des Eintrags ab 1.
+  So bleiben eventuell enthaltene Zugangsdaten, Pfade und Parameter aus dem Log.
+  Die README beschreibt die Warnung und die Prüfung vor dem Debian-Upgrade.
+- Der Bewertungslink scrollt auch bei wiederholter Ausführung des React-Effekts
+  im Strict Mode nur einmal. Der Test für Produktfotos prüft die Maße des
+  gewählten Hauptfotos, auch wenn ein anderes Bild an erster Stelle steht.
+- Im Kontrastmodus zeigt ein Innenrahmen die gewählte Produktart an. Der
+  Tastaturfokus bleibt separat sichtbar. Browser ohne Unterstützung für
+  `:has()` zeigen die nativen Auswahlknöpfe.
+
 ## 2026-12-12 – Katalog, Herkunftsprüfung und Dienststart (0.20.0)
 
 - Anmeldung und Katalog verwenden das neue Layout. Auf breiten Bildschirmen

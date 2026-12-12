@@ -56,12 +56,12 @@ const MISMATCH_HINT_LIMIT = 8;
 export function registerCsrfGuard(app: FastifyInstance): void {
   const origins = allowedOrigins(app.config.server.base_url, app.config.server.trusted_origins);
 
-  // Only http and https origins can match; anything else would be dropped
-  // without a trace, so say so once at start-up.
-  for (const entry of app.config.server.trusted_origins) {
+  // Use a one-based position here. An ignored URL can contain credentials,
+  // query parameters or an opaque payload that must stay out of the log.
+  for (const [index, entry] of app.config.server.trusted_origins.entries()) {
     if (originOf(entry) === null) {
       app.log.warn(
-        { event: 'csrf.ignored_origin', entry },
+        { event: 'csrf.ignored_origin', position: index + 1 },
         'server.trusted_origins entry ignored, only http and https origins are allowed',
       );
     }

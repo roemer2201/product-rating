@@ -90,10 +90,18 @@ describe('origin diagnostics', () => {
     },
   );
 
-  it('warns about a trusted origin that can never match', async () => {
+  it('identifies ignored origins by position without logging private URL data', async () => {
     const logs: string[] = [];
     const other = await createTestApp({
-      config: { server: { trusted_origins: ['capacitor://localhost', 'http://localhost:5173'] } },
+      config: {
+        server: {
+          trusted_origins: [
+            'capacitor://localhost',
+            'http://localhost:5173',
+            'ftp://user:private-password@files.test/private-path?private-token=42#private-fragment',
+          ],
+        },
+      },
       logger: {
         level: 'warn',
         stream: {
@@ -106,8 +114,10 @@ describe('origin diagnostics', () => {
     try {
       const warnings = logs.map((line) => JSON.parse(line) as { event: string });
       expect(warnings.filter((w) => w.event === 'csrf.ignored_origin')).toEqual([
-        expect.objectContaining({ entry: 'capacitor://localhost' }),
+        expect.objectContaining({ position: 1 }),
+        expect.objectContaining({ position: 3 }),
       ]);
+      expect(logs.join('')).not.toContain('private-');
     } finally {
       await other.close();
     }

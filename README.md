@@ -1180,7 +1180,7 @@ Alle dort eingetragenen Werte entsprechen den Standardwerten.
 | `port` | Zahl 1–65535 | `8080` | Port der HTTP-Schnittstelle |
 | `base_url` | URL | `http://127.0.0.1:8080` | Öffentliche HTTP(S)-Adresse für Links, Cookies und Origin-Prüfung. Wildcards wie `0.0.0.0` und `::` gehören in `host` |
 | `trust_proxy` | Wahrheitswert | `false` | `X-Forwarded-*` auswerten, nur hinter vertrauenswürdigem Proxy |
-| `trusted_origins` | Liste von URLs | `[]` | Zusätzlich für schreibende Anfragen erlaubte Herkünfte; `base_url` gilt immer |
+| `trusted_origins` | Liste von URLs | `[]` | Zusätzliche HTTP(S)-Herkünfte für Schreibanfragen. `base_url` gilt immer |
 | `static_dir` | Pfad | `""` | Verzeichnis der gebauten Weboberfläche, relativ zur Konfigurationsdatei aufgelöst; leer heißt „nur API“ (Entwicklung) |
 
 **`[paths]`** – relative Pfade werden gegen das Verzeichnis der
@@ -1331,6 +1331,13 @@ Architektur läuft über QEMU (`docker run --privileged --rm tonistiigi/binfmt
 --install all`) und dauert entsprechend länger.
 
 ### 7.2 Debian-Paket
+
+**Vor dem Upgrade auf 0.20.0** in `/etc/product-rating/config.toml` die
+öffentliche HTTP(S)-Adresse unter `server.base_url` prüfen. Steht dort
+`0.0.0.0` oder `[::]`, bricht die Paketkonfiguration beim Migrationsschritt
+ab. Diese Bindeadressen gehören als `0.0.0.0` oder `::` in `server.host`.
+Bei `server.base_url` die Adresse eintragen, über die der Browser die App
+aufruft, etwa `https://produkte.example.org`.
 
 ```bash
 # Node.js 22 - weder Debian 13 noch Ubuntu 24.04 haben es im eigenen Archiv:
@@ -1973,6 +1980,10 @@ Das Debian-Paket liest standardmäßig `/etc/product-rating/config.toml`.
 Nach einer Änderung mit `sudo systemctl restart product-rating` neu starten.
 Die mitgelieferten Compose-Dateien übernehmen `PRODUCT_RATING_BASE_URL` als
 `PR_SERVER__BASE_URL`. Nach einer Änderung den Container neu erstellen.
+
+`csrf.ignored_origin` meldet beim Start einen Eintrag in
+`server.trusted_origins` mit einem anderen Schema als HTTP oder HTTPS.
+`position` zählt die Listeneinträge ab 1. Die URL bleibt aus dem Log.
 
 `csrf.address_mismatch` meldet pro Prozess bis zu acht verschiedene unbekannte
 Zieladressen. Die Angabe kann die interne Adresse eines Proxys oder einen

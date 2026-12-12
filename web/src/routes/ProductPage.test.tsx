@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -36,7 +37,7 @@ const CATEGORIES = { path: '/categories', body: { categories: CATEGORY_LIST } };
  * the navigation, the catalogue is one tap away and the way back is the
  * browser history, which is what a swipe from the edge of the screen uses.
  */
-function renderProduct(withNavigation = false, route = '/products/prod-1') {
+function renderProduct(withNavigation = false) {
   return renderWithProviders(
     <Routes>
       <Route element={withNavigation ? <AppLayout /> : <DraftLayout />}>
@@ -53,7 +54,7 @@ function renderProduct(withNavigation = false, route = '/products/prod-1') {
         />
       </Route>
     </Routes>,
-    { route },
+    { route: '/products/prod-1' },
   );
 }
 
@@ -102,9 +103,19 @@ describe('ProductPage', () => {
       configurable: true,
     });
     try {
-      renderProduct(false, '/products/prod-1#rating');
+      renderWithProviders(
+        <StrictMode>
+          <Routes>
+            <Route element={<DraftLayout />}>
+              <Route path="/products/:id" element={<ProductPage />} />
+            </Route>
+          </Routes>
+        </StrictMode>,
+        { route: '/products/prod-1#rating' },
+      );
       const heading = await screen.findByRole('heading', { name: strings.rating.own });
       await waitFor(() => expect(heading).toHaveFocus());
+      expect(scroll).toHaveBeenCalledTimes(1);
       expect(scroll).toHaveBeenCalledWith({ block: 'start' });
 
       // The editor mounts again once the product form closes; the link has
@@ -965,8 +976,11 @@ describe('ProductPage', () => {
         path: '/products/prod-1',
         body: {
           product: makeProductDetail({
-            primaryPhotoId: 'photo-1',
-            photos: [makePhoto(), makePhoto({ id: 'photo-2', isPrimary: false })],
+            primaryPhotoId: 'photo-2',
+            photos: [
+              makePhoto({ isPrimary: false }),
+              makePhoto({ id: 'photo-2', width: 900, height: 1500 }),
+            ],
           }),
         },
       },
@@ -975,6 +989,9 @@ describe('ProductPage', () => {
     renderProduct();
 
     expect(await screen.findByText(strings.photo.isPrimary)).toBeInTheDocument();
+    const photo = screen.getByAltText(strings.catalogue.photoAlt('Apfelsaft'));
+    expect(photo).toHaveAttribute('width', '900');
+    expect(photo).toHaveAttribute('height', '1500');
     expect(screen.getByRole('button', { name: strings.photo.setPrimary })).toBeInTheDocument();
   });
 });
