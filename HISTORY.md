@@ -5,6 +5,24 @@ Eintrag nennt Datum, Umfang der Arbeit und die dabei getroffenen Entscheidungen.
 
 ---
 
+## 2026-12-12 – Katalog, Herkunftsprüfung und Dienststart (0.20.0)
+
+- Anmeldung und Katalog verwenden das neue Layout. Auf breiten Bildschirmen
+  steht die Navigation oben. Der Katalog zeigt die Auswahl zwischen Produkten
+  und Gerichten direkt an. „Bewerten“ führt auch nach dem Anmelden zur eigenen
+  Bewertung. Die Kategorienliste trägt die Beschriftung „Kategorie auswählen“.
+- Der Service Worker für Web Push speichert auch das Titelbild im Offline-Cache.
+  Die API bleibt vom Cache ausgenommen.
+- Die API unterscheidet fehlende Rechte von unbekannter und fehlender Herkunft.
+  Die Warnungen berücksichtigen die Proxy-Einstellung und protokollieren nur
+  die Herkunft, auch wenn ein Referer Pfad und Suchparameter enthält.
+- Die Konfiguration weist Wildcard-Adressen in `server.base_url` beim Start ab.
+  Für die Bindung an `0.0.0.0` erlaubt die systemd-Unit die Abfrage lokaler
+  Schnittstellen. Sperrt der Container diese Abfrage, startet der Server ohne
+  die Auflistung der Adressen im Log.
+- Die Versionsangaben der älteren Branches sind zusammengeführt. Der Eintrag
+  für Web Push in 0.19.0 bleibt erhalten.
+
 ## 2026-12-12 – Web Push bei Kontowechsel und verspäteten Antworten (PR #63)
 
 - Statusabfrage, Test und Abmeldung prüfen wie die Aktivierung das angezeigte

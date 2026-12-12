@@ -61,7 +61,10 @@ SystemCallFilter=@system-service
 SystemCallErrorNumber=EPERM
 # HTTP and the loopback socket; AF_UNIX stays because the runtime uses it for
 # the journal and for name resolution.
-RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+#
+# After a wildcard bind Fastify lists the local interfaces. On Linux
+# getifaddrs() needs AF_NETLINK for this lookup.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
 # The service binds a port above 1024 and needs no capability at all. A port
 # below 1024 would need CAP_NET_BIND_SERVICE here and in AmbientCapabilities -
 # but that is what the reverse proxy in front is for.

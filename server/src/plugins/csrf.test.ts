@@ -41,6 +41,56 @@ describe('originOf', () => {
   });
 });
 
+describe('origin diagnostics', () => {
+  it.each([false, true])(
+    'respects trust_proxy=%s without trusting the address for writes',
+    async (trust_proxy) => {
+      const logs: string[] = [];
+      const other = await createTestApp({
+        config: { server: { trust_proxy } },
+        logger: {
+          level: 'warn',
+          stream: {
+            write: (line: string) => {
+              logs.push(line);
+            },
+          },
+        },
+      });
+      try {
+        const headers = {
+          host: 'internal.test:8080',
+          'x-forwarded-host': 'public.test',
+          'x-forwarded-proto': 'https',
+        };
+        await other.app.inject({ url: '/healthz', headers: { host: 'probe.test' } });
+        await other.app.inject({ url: '/api/v1/auth/me', headers });
+        for (const referer of ['https://public.test/path?private=123', 'invalid?private=456']) {
+          const response = await other.app.inject({
+            method: 'POST',
+            url: '/api/v1/auth/logout',
+            headers: { ...headers, referer },
+          });
+          expect(response.statusCode).toBe(403);
+        }
+        const warnings = logs.map((line) => JSON.parse(line) as { event: string });
+        expect(warnings.filter((w) => w.event === 'csrf.address_mismatch')).toEqual([
+          expect.objectContaining({
+            arrived: trust_proxy ? 'https://public.test' : 'http://internal.test:8080',
+          }),
+        ]);
+        expect(warnings.filter((w) => w.event === 'csrf.reject')).toEqual([
+          expect.objectContaining({ received: 'https://public.test', reason: 'unknown_origin' }),
+          expect.objectContaining({ received: null, reason: 'unknown_origin' }),
+        ]);
+        expect(logs.join('')).not.toContain('private=');
+      } finally {
+        await other.close();
+      }
+    },
+  );
+});
+
 describe('allowedOrigins', () => {
   it('always contains base_url and adds the trusted ones', () => {
     const origins = allowedOrigins('https://rating.example.org', ['http://localhost:5173']);
@@ -61,6 +111,19 @@ describe('origin check', () => {
     expect(response.json().error.message).toContain('origin');
   });
 
+  it('separates a rejected origin from a missing permission', async () => {
+    // The interface shows a different sentence for each: one is a wrong
+    // server.base_url, the other an account that may not do this.
+    const response = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/logout',
+      headers: { origin: 'https://evil.example.com', cookie },
+    });
+
+    expect(response.json().error.code).toBe('origin_rejected');
+    expect(response.json().error.details.reason).toBe('unknown_origin');
+  });
+
   it('rejects a cookie carrying request without any origin information', async () => {
     const response = await harness.app.inject({
       method: 'POST',
@@ -69,6 +132,8 @@ describe('origin check', () => {
     });
 
     expect(response.statusCode).toBe(403);
+    expect(response.json().error.code).toBe('origin_rejected');
+    expect(response.json().error.details.reason).toBe('no_origin');
   });
 
   it('accepts the configured base_url', async () => {

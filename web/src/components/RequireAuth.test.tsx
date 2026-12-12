@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
-import { Route, Routes } from 'react-router';
-import { RequireAuth } from '@/components/RequireAuth';
+import { Route, Routes, useLocation } from 'react-router';
+import { RequireAuth, type RedirectState } from '@/components/RequireAuth';
 import { strings } from '@/lib/strings';
 import { mockFetch, testUser } from '@/testing/fetchMock';
 import { setOnline } from '@/testing/online';
@@ -12,13 +12,18 @@ import { renderWithProviders } from '@/testing/render';
  * server that cannot be asked. Only the middle one may lead to the login form.
  */
 
+function LoginTarget() {
+  const state = useLocation().state as RedirectState;
+  return <p>{state.from}</p>;
+}
+
 function renderGate(route = '/protected') {
   return renderWithProviders(
     <Routes>
       <Route element={<RequireAuth />}>
         <Route path="/protected" element={<p>Geschützter Inhalt</p>} />
       </Route>
-      <Route path="/login" element={<p>Anmeldemaske</p>} />
+      <Route path="/login" element={<LoginTarget />} />
     </Routes>,
     { route },
   );
@@ -44,9 +49,10 @@ describe('RequireAuth', () => {
   it('sends anonymous visitors to the login form', async () => {
     mockFetch([{ path: '/auth/me', status: 401, body: { error: { code: 'unauthorized' } } }]);
 
-    renderGate();
+    const target = '/protected?source=catalogue#rating';
+    renderGate(target);
 
-    expect(await screen.findByText('Anmeldemaske')).toBeInTheDocument();
+    expect(await screen.findByText(target)).toBeInTheDocument();
   });
 
   it('does not log anyone out because the server is unreachable', async () => {
@@ -55,7 +61,7 @@ describe('RequireAuth', () => {
     renderGate();
 
     expect(await screen.findByText(strings.errors.network)).toBeInTheDocument();
-    expect(screen.queryByText('Anmeldemaske')).not.toBeInTheDocument();
+    expect(screen.queryByText('/protected')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: strings.common.retry })).toBeInTheDocument();
   });
 
@@ -67,6 +73,6 @@ describe('RequireAuth', () => {
 
     expect(await screen.findByText(strings.offline.title)).toBeInTheDocument();
     expect(screen.queryByText(strings.errors.network)).not.toBeInTheDocument();
-    expect(screen.queryByText('Anmeldemaske')).not.toBeInTheDocument();
+    expect(screen.queryByText('/protected')).not.toBeInTheDocument();
   });
 });
