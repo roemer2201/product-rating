@@ -308,6 +308,7 @@ Legende: **[S]** klein (< 30 min) · **[M]** mittel · **[L]** groß, ggf. weite
 - [ ] **[S]** Ratenbegrenzung für Uploads nachrüsten oder endgültig verwerfen. README nannte sie unter „Härtung“, gebaut war sie nie; die Durchsicht hat den Text auf den Stand gebracht (Größenlimit, eine Datei je Anfrage, 100-Megapixel-Grenze). Ein angemeldetes Konto gehört zum Haushalt, deshalb ist der Nutzen gering – wenn, dann als Schutz gegen ein Skript, das eine Platte vollschreibt
 - [ ] **[S]** Die 100-Megapixel-Grenze der Bildverarbeitung ist ungetestet: ein Testbild dieser Größe zu erzeugen kostet mehr Speicher, als ein Testlauf haben sollte. Geprüft ist nur, dass die Option gesetzt wird
 - [ ] **[S]** Die beiden Workflows sind noch nie gelaufen – sie werden mit diesem Commit überhaupt erst angelegt. Beim ersten Lauf gegenprüfen: `ubuntu-24.04-arm` als Runner, das Anmelden an der GHCR, `push-by-digest` und das Zusammenführen der Manifeste
+- [ ] **[S]** Der Installationsdurchlauf lief ohne systemd (Container ohne PID 1): Verzeichnisse, Rechte, Secret, Migrationen, CLI, Start des Servers und `purge` sind geprüft, `systemctl start` und der Neustart beim Upgrade nicht. Der CI-Workflow holt genau das auf einem echten Runner nach
 - [ ] **[S]** In der Paket-CI die systemd-Installation zusätzlich mit `server.host = "0.0.0.0"` starten und den Zustand nach dem ersten Aufruf von `/healthz` prüfen
 - [x] **[S]** `armhf` ist seit dem 22.08.2026 baubar, aber ungetestet: Es gibt keinen Runner dafür, und `better-sqlite3` hat dort keinen Prebuild, wird also bei jedem Bau übersetzt (mehrere Minuten). Beim ersten produktiven Lauf gegenprüfen, ob das Paket startet und Abfragen beantwortet; danach entscheiden, ob armhf in README 7.2 als unterstützte Architektur genannt wird. Stand 2026-08-24: Alle bisherigen Tests und Produkterfassungen liefen bereits auf `armhf` – als unterstützte Architektur in README 7.2 aufgenommen
 - [ ] **[S]** `.npmrc` setzt `engine-strict=true`, `jsdom` (nur Test-Abhängigkeit) verlangt Node `^22.22.2`. Ubuntu liefert derzeit `22.22.1`, dort scheitert `npm install` ohne `--engine-strict=false`. Für den Paketbau ist das am 22.08.2026 gelöst (`install_runtime_dependencies` schaltet die Regel ab, `check_prerequisites` prüft die Node-Version selbst); offen bleibt der Entwicklungs-Install. Prüfen, ob die Anforderung mit einem `jsdom`-Update verschwindet oder ob die Regel für Entwicklungsabhängigkeiten zu streng ist
@@ -493,6 +494,8 @@ so freigegeben.
 - [x] Preisformular: „Sonderpreis“ heißt „Aktionspreis“, die Checkbox steht
       rechts neben dem halb so breiten Betragsfeld, der Hinweis unter dem
       Betrag („Komma oder Punkt, beides geht“) entfällt
+- [x] Katalog aufgeräumt: nur die Suchzeile sichtbar, Filter und Sortierung
+      hinter „Zusätzliche Filter“; neuer Filter „Enthält Preis“ (`hasPrice`)
 - [x] Katalog mit Suchzeile und direkter Auswahl der Art. Weitere Filter
       einschließlich „Enthält Preis“ (`hasPrice`) und Sortierung aufklappbar
 - [x] Anmeldung, Katalog und Navigation für kleine und große Bildschirme

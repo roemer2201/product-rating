@@ -77,6 +77,9 @@ function ProductScreen() {
   const editValues = draft?.edit;
   const editPending = draft?.editPending ?? false;
   const editError = draft?.editError;
+  // Its size, so the picture keeps its place before it has loaded and a
+  // `#rating` link does not end up on the photo once it arrives.
+  const primaryPhoto = detail.photos.find((photo) => photo.id === detail.primaryPhotoId);
 
   const startEditing = (): void => {
     updateDraft({
@@ -222,6 +225,8 @@ function ProductScreen() {
           className="product__photo"
           src={api.photos.url(detail.primaryPhotoId, 'full')}
           alt={strings.catalogue.photoAlt(detail.name)}
+          width={primaryPhoto?.width}
+          height={primaryPhoto?.height}
         />
       ) : (
         <div className="product__photo product__photo--empty">{strings.catalogue.noPhoto}</div>

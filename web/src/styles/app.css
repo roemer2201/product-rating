@@ -1375,9 +1375,14 @@ img.product-card__thumb {
 
 /* --- Product detail ------------------------------------------------------- */
 
+/*
+ * `height: auto` keeps the width and height attributes to the aspect ratio
+ * they give, so the box is reserved before the picture has loaded.
+ */
 .product__photo {
   display: block;
   width: 100%;
+  height: auto;
   max-height: 60vh;
   margin-bottom: var(--space-4);
   border-radius: var(--radius-lg);
@@ -1816,6 +1821,17 @@ img.product-card__thumb {
 .choice--segmented .choice__option:focus-within {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
+}
+
+/*
+ * The radio is hidden here, and forced colours (Windows high contrast) drop
+ * the fill that marks the option in force. A frame survives them.
+ */
+@media (forced-colors: active) {
+  .choice--segmented .choice__option:has(:checked) {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
 }
 
 .filters__toggle[aria-expanded='true'] {

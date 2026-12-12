@@ -106,6 +106,15 @@ describe('ProductPage', () => {
       const heading = await screen.findByRole('heading', { name: strings.rating.own });
       await waitFor(() => expect(heading).toHaveFocus());
       expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+
+      // The editor mounts again once the product form closes; the link has
+      // done its job by then and must not pull the screen down a second time.
+      const user = userEvent.setup();
+      scroll.mockClear();
+      await user.click(screen.getByRole('button', { name: strings.product.editTitle }));
+      await user.click(screen.getByRole('button', { name: strings.common.cancel }));
+      expect(await screen.findByRole('heading', { name: strings.rating.own })).not.toHaveFocus();
+      expect(scroll).not.toHaveBeenCalled();
     } finally {
       if (previous) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', previous);
       else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');

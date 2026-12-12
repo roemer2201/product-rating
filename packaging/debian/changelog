@@ -4,7 +4,8 @@ product-rating (0.20.0) unstable; urgency=medium
   * Add direct product filters and links to personal ratings. Cache the
     catalogue image in the Web Push service worker.
   * Distinguish rejected origins from permission errors and reject wildcard
-    addresses in the public URL.
+    addresses in the public URL. A config.toml with such a base_url stops
+    the upgrade at the migration step; correct server.base_url first.
   * Support wildcard listeners under systemd and in restricted containers.
 
  -- Codex <codex@openai.com>  Sat, 12 Dec 2026 20:06:00 +0100

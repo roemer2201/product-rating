@@ -89,6 +89,29 @@ describe('origin diagnostics', () => {
       }
     },
   );
+
+  it('warns about a trusted origin that can never match', async () => {
+    const logs: string[] = [];
+    const other = await createTestApp({
+      config: { server: { trusted_origins: ['capacitor://localhost', 'http://localhost:5173'] } },
+      logger: {
+        level: 'warn',
+        stream: {
+          write: (line: string) => {
+            logs.push(line);
+          },
+        },
+      },
+    });
+    try {
+      const warnings = logs.map((line) => JSON.parse(line) as { event: string });
+      expect(warnings.filter((w) => w.event === 'csrf.ignored_origin')).toEqual([
+        expect.objectContaining({ entry: 'capacitor://localhost' }),
+      ]);
+    } finally {
+      await other.close();
+    }
+  });
 });
 
 describe('allowedOrigins', () => {

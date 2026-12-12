@@ -25,7 +25,11 @@ interface ChoiceGroupProps<T extends string> {
   value: T;
   options: readonly ChoiceOption<T>[];
   onChange: (value: T) => void;
-  /** `wide` for longer labels, `stacked` for options with a hint. */
+  /**
+   * `wide` for longer labels, `stacked` for options with a hint, `segmented`
+   * for a compact switch: radio and legend hidden from the eye, the option in
+   * force filled instead (and framed under forced colours, see `app.css`).
+   */
   variant?: 'wide' | 'stacked' | 'segmented';
 }
 

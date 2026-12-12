@@ -45,15 +45,18 @@ interface RatingEditorProps {
 export function RatingEditor({ productId, ean, productName, rating }: RatingEditorProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const { hash } = useLocation();
-  useEffect(() => {
-    // The target does not exist until the product request has finished.
-    if (hash === `#${OWN_RATING_ANCHOR}`) {
-      heading.current?.focus({ preventScroll: true });
-      heading.current?.scrollIntoView({ block: 'start' });
-    }
-  }, [hash]);
-
   const { draft, update } = useProductDraft();
+  const targetShown = draft?.ratingTargetShown === true;
+  useEffect(() => {
+    // The target does not exist until the product request has finished. Once
+    // per history entry: the editor also mounts again after the product form
+    // closes, and that must not pull the screen back down here.
+    if (hash !== `#${OWN_RATING_ANCHOR}` || targetShown) return;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: 'start' });
+    update({ ratingTargetShown: true });
+  }, [hash, targetShown, update]);
+
   const { stars, comment } = draft?.rating ?? {
     stars: rating?.stars ?? null,
     comment: rating?.comment ?? '',

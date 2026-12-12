@@ -28,8 +28,14 @@ const serverSection = z.strictObject({
   base_url: z
     .url({ protocol: /^https?$/ })
     .refine((value) => {
-      const url = URL.parse(value);
-      return url === null || (url.hostname !== '0.0.0.0' && url.hostname !== '[::]');
+      // `new URL` rather than `URL.parse`, which Node only has from 22.1 on.
+      let hostname: string;
+      try {
+        hostname = new URL(value).hostname;
+      } catch {
+        return true; // Reported by the URL check above.
+      }
+      return hostname !== '0.0.0.0' && hostname !== '[::]';
     }, 'use the public URL here, wildcard addresses belong in server.host')
     .default(`http://127.0.0.1:${DEFAULT_PORT}`),
   /** Evaluate `X-Forwarded-*`; only enable behind a trusted reverse proxy. */
