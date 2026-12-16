@@ -5,6 +5,18 @@ Eintrag nennt Datum, Umfang der Arbeit und die dabei getroffenen Entscheidungen.
 
 ---
 
+## 2026-12-16 – Stern vor der Bewertungszahl in Kompakt und Galerie (0.20.1)
+
+- Seit dem Umbau der Produktkarte in 0.20.0 stand die Bewertung in den Layouts
+  Kompakt und Galerie nur noch als Zahl da. Der kleine Stern davor war mit dem
+  alten Markup weggefallen, die Reihe der zehn Sterne ist dort nur für
+  Screenreader vorhanden.
+- Der Stern kommt jetzt als `::before` von `.product-card__score` aus
+  `styles/layouts.css`, etwas kleiner als die Zahl und in `--color-star`.
+  Entschieden wurde gegen ein eigenes Element im Markup: Die klassische Ansicht
+  zeigt die Sternreihe und braucht keinen zweiten Stern. Für Screenreader
+  ändert sich nichts, weil die Zahl `aria-hidden` ist.
+
 ## 2026-12-12 – Abschlussreview von PR #64
 
 - Die Warnung `csrf.ignored_origin` nennt die Position des Eintrags ab 1.
