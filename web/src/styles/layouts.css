@@ -49,6 +49,21 @@
   clip-path: inset(50%);
 }
 
+/*
+ * A single small star in front of the number keeps the score readable as a
+ * rating once the row of stars is gone. It is generated here rather than in
+ * the markup because the classic layout shows the row and needs no second
+ * star; the score is aria-hidden, so the star stays decoration.
+ */
+[data-layout='compact'] .product-card__score::before,
+[data-layout='gallery'] .product-card__score::before {
+  align-self: center;
+  color: var(--color-star);
+  font-size: 0.8em;
+  letter-spacing: 0;
+  content: '\2605';
+}
+
 /* --- Compact -------------------------------------------------------------- */
 
 /*
