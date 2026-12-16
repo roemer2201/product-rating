@@ -1,3 +1,9 @@
+product-rating (0.20.1) unstable; urgency=medium
+
+  * Show a small star before the score in the compact and gallery layouts.
+
+ -- roemer2201 <roemer2201@users.noreply.github.com>  Wed, 16 Dec 2026 12:00:00 +0100
+
 product-rating (0.20.0) unstable; urgency=medium
 
   * Refresh the catalogue, sign-in screens and responsive navigation.
