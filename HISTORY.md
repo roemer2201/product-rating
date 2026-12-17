@@ -5,6 +5,24 @@ Eintrag nennt Datum, Umfang der Arbeit und die dabei getroffenen Entscheidungen.
 
 ---
 
+## 2026-12-17 – Build-Warnungen von Vite bereinigt (0.20.2)
+
+- `web/vite.config.ts` importiert `./src/lib/sourceUrl.ts` jetzt mit
+  Dateiendung. Ohne Endung warnte Vite, dass sich die Konfiguration nicht mit
+  `configLoader: 'native'` laden lässt, das in einer künftigen Hauptversion
+  Standard werden soll. Dafür erlaubt `web/tsconfig.json`
+  `allowImportingTsExtensions` (zulässig, weil dort `noEmit` gilt).
+- `build.chunkSizeWarningLimit` steht auf 600 kB. Das Haupt-Bundle liegt mit
+  rund 511 kB knapp über Vites Standard von 500 kB. Entschieden wurde gegen
+  das Aufteilen (etwa der Admin-Seiten per `React.lazy`): Der Service Worker
+  legt ohnehin alle Chunks in den Cache, und der große Barcode-Decoder wird
+  schon nur bei Bedarf geladen. Die Grenze bleibt so nah, dass echtes
+  Wachstum weiter auffällt.
+- Bewusst unverändert: Die Warnung zu `inlineDynamicImports` kommt aus
+  vite-plugin-pwa selbst (auch in 2.0.0 noch), `EBADENGINE` für jsdom beim
+  Paketbau ist in `build-deb.sh` begründet, `PLUGIN_TIMINGS` ist nur eine
+  Information.
+
 ## 2026-12-16 – Stern vor der Bewertungszahl in Kompakt und Galerie (0.20.1)
 
 - Seit dem Umbau der Produktkarte in 0.20.0 stand die Bewertung in den Layouts
