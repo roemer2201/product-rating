@@ -1,4 +1,4 @@
-import { repositorySourceUrl } from './src/lib/sourceUrl';
+import { repositorySourceUrl } from './src/lib/sourceUrl.ts';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
@@ -161,5 +161,12 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true,
+    /*
+     * The main chunk sits just above Vite's default of 500 kB. Splitting it
+     * would not make the app load faster: the service worker precaches every
+     * chunk anyway, and the large barcode decoder is already loaded on demand.
+     * The limit stays close enough that real growth still shows up.
+     */
+    chunkSizeWarningLimit: 600,
   },
 });
