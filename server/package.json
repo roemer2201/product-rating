@@ -1,6 +1,6 @@
 {
   "name": "@product-rating/server",
-  "version": "0.20.1",
+  "version": "0.20.2",
   "private": true,
   "description": "Fastify API server for product-rating",
   "license": "AGPL-3.0-or-later",
